@@ -188,6 +188,16 @@ main{padding:1rem;padding-bottom:7rem;max-width:1400px;margin:0 auto}
 .modal.full .body{flex:1;overflow:auto;padding:1rem}
 .toast{position:fixed;left:50%;bottom:6.5rem;transform:translateX(-50%);z-index:60;background:#0f172a;color:#fff;padding:.8rem 1.3rem;border-radius:999px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.25);transition:opacity .25s;max-width:90vw;text-align:center}
 
+/* ===== 인쇄: 견적서 이미지만 A4 한 장에 맞춰 출력 ===== */
+#printArea{display:none}
+@page{size:A4 portrait;margin:8mm}
+@media print{
+  html,body{background:#fff!important}
+  body > *{display:none!important}
+  body > #printArea{display:flex!important;justify-content:center;align-items:flex-start;width:100%;height:280mm}
+  #printArea img{max-width:100%;max-height:280mm;width:auto;height:auto;object-fit:contain}
+}
+
 /* ===== printable sheet (image export) ===== */
 #sheetHost{position:absolute;left:-20000px;top:0}
 .sheet{width:1100px;background:#fff;color:#111;padding:44px 48px;font-family:'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;font-size:17px;line-height:1.4}
@@ -525,9 +535,10 @@ function imageHTML(){
     <div class="row" style="flex-wrap:wrap">
       <div class="grow"><h2 style="margin:0">🖼 견적서 이미지</h2><div style="color:var(--sub);font-size:.9rem">체크한 품목만 정리되어 들어갑니다. 고객에게 바로 보내세요.</div></div>
       <button class="btn acc big" data-act="share" id="btnShare">📤 카톡 보내기 · 사진 저장</button>
+      <button class="btn pri big" data-act="print">🖨 바로 인쇄</button>
       <button class="btn ghost big" data-act="download">⬇ 파일로 저장</button>
     </div>
-    <div class="note"><b>📤 버튼</b>을 누르면 아이패드 공유 창이 열립니다. <b>카카오톡</b>을 고르면 고객에게 바로 보내지고, <b>'이미지 저장'</b>을 고르면 사진 앱에 저장됩니다.<br>공유 창이 안 열리면 아래 미리보기 이미지를 <b>길게 눌러 '사진 앱에 저장'</b>을 선택하세요.</div>
+    <div class="note"><b>📤 버튼</b>을 누르면 아이패드 공유 창이 열립니다. <b>카카오톡</b>을 고르면 고객에게 바로 보내지고, <b>'이미지 저장'</b>을 고르면 사진 앱에 저장됩니다.<br><b>🖨 바로 인쇄</b>는 A4 한 장으로 프린터(AirPrint) 인쇄 창을 엽니다. 인쇄 창이 안 뜨면 📤 공유 창에서 <b>'프린트'</b>를 고르세요.</div>
   </div>
   <div class="preview" id="preview"><div class="spin">견적서 이미지를 만드는 중…</div></div>`;
 }
@@ -602,6 +613,14 @@ function downloadImage(){
   if(!lastImage) return toast('이미지를 만드는 중입니다');
   const a=document.createElement('a'); a.href=lastImage.toDataURL('image/png'); a.download=fileName(); document.body.appendChild(a); a.click(); a.remove();
   toast('이미지를 저장했습니다');
+}
+function printImage(){
+  if(!lastImage) return toast('이미지를 만드는 중입니다. 잠시 후 다시 눌러주세요');
+  let pa=$('#printArea');
+  if(!pa){pa=document.createElement('div');pa.id='printArea';document.body.appendChild(pa)}
+  const img=new Image();
+  img.onload=()=>{pa.innerHTML='';pa.appendChild(img);setTimeout(()=>window.print(),150)};
+  img.src=lastImage.toDataURL('image/png');
 }
 function shareImage(){
   if(!lastImage) return toast('이미지를 만드는 중입니다');
@@ -787,6 +806,7 @@ document.addEventListener('click',async ev=>{
     case 'cbm-auto': cur.sum.cbm=''; break;
     case 'share': shareImage(); return;
     case 'download': downloadImage(); return;
+    case 'print': printImage(); return;
     default: return;
   }
   saveCur(); rerender();
