@@ -215,13 +215,11 @@ main{padding:1rem;padding-bottom:7rem;max-width:1400px;margin:0 auto}
 #sheetHost{position:absolute;left:-20000px;top:0}
 .sheet{width:1100px;background:#fff;color:#111;padding:44px 48px;font-family:'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;font-size:17px;line-height:1.4}
 .sheet .sh-top{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:4px solid #1e3a8a;padding-bottom:12px;margin-bottom:16px}
-.sheet .sh-top .biz{min-width:240px}
-.sheet .brand{display:flex;align-items:center;gap:8px}
-.sheet .brand .bn{font-size:30px;font-weight:900;color:#1e3a8a;letter-spacing:-.5px;line-height:1}
-.sheet .brand .tm{font-size:16px;font-weight:900;color:#fff;background:#ea580c;border-radius:999px;padding:4px 12px;line-height:1.2}
-.sheet .brand-sub{font-size:13px;color:#475569;margin-top:6px}
+.sheet .sh-top .biz{min-width:240px;font-size:15px;color:#475569}
+.sheet .sh-top .ttl{flex:1;text-align:center}
+.sheet .sh-top .brand{font-size:18px;font-weight:700;color:#1e3a8a;margin-bottom:4px;letter-spacing:0}
 .sheet .foot p{margin:0 0 4px}
-.sheet .sh-top h1{margin:0;font-size:40px;font-weight:900;letter-spacing:6px;text-align:center;flex:1}
+.sheet .sh-top h1{margin:0;font-size:40px;font-weight:900;letter-spacing:6px}
 .sheet .sh-top .no{font-size:16px;text-align:right;min-width:240px}
 .sheet .sh-top .no b{font-size:22px;color:#1e3a8a}
 .sheet table{width:100%;border-collapse:collapse;margin-bottom:14px}
@@ -599,9 +597,9 @@ function sheetHTML(e){
   const cars=carText(e)||'-';
   const addr=(a)=>`${esc(a.addr)} ${esc(a.detail)}${a.floor||a.elev?`<br><span style="font-size:14px;color:#475569">${a.floor?esc(a.floor):''}${a.floor&&a.elev?', ':''}${a.elev?'엘리베이터 '+esc(a.elev):''}</span>`:''}`;
   const d=e.dist&&e.dist!=='loading'&&!e.dist.err?e.dist:null;
-  const brand=settings.brand||settings.team?`<div class="brand"><span class="bn">${esc(settings.brand)}</span>${settings.team?`<span class="tm">${esc(settings.team)}</span>`:''}</div>${b.name?`<div class="brand-sub">${esc(b.name)}</div>`:''}`:esc(b.name);
+  const brand=[settings.brand,settings.team].filter(Boolean).join(' - ');
   return `<div class="sheet">
-    <div class="sh-top"><div class="biz">${brand}</div><h1>포장이사 견적서</h1><div class="no">NO. <b>${esc(estNo(e))}</b></div></div>
+    <div class="sh-top"><div class="biz">${esc(b.name)}</div><div class="ttl">${brand?`<div class="brand">${esc(brand)}</div>`:''}<h1>포장이사 견적서</h1></div><div class="no">NO. <b>${esc(estNo(e))}</b></div></div>
     <table>
       <tr><th>고객명</th><td>${esc(e.name)}</td><th>전화번호</th><td>${esc(e.phone)}</td><th>견적일</th><td>${fmtDate(e.dates.est)}</td></tr>
       <tr><th>출발지</th><td colspan="3">${addr(e.from)}</td><th>포장일</th><td>${fmtDate(e.dates.pack)}</td></tr>
@@ -622,8 +620,7 @@ function sheetHTML(e){
     </div>
     <div class="sec">물량 합계</div>
     <table>
-      <tr><th>총 견적물량</th><td>${s0(e.sum.cbm)} CBM</td><th>작업원</th><td>남 ${e.sum.m}, 여 ${e.sum.f} / 총 ${e.sum.m+e.sum.f}명</td></tr>
-      <tr><th>차량</th><td colspan="3">${esc(cars)}</td></tr>
+      <tr><th>차량</th><td>${esc(cars)}</td><th>작업원</th><td>남 ${e.sum.m}, 여 ${e.sum.f} / 총 ${e.sum.m+e.sum.f}명</td></tr>
       <tr><th>이사 요금</th><td class="r">${won(e.sum.fee)}원</td><th>부대 작업비</th><td class="r">${won(workTotal(e))}원</td></tr>
     </table>
     <div class="grandbox"><span class="k">견적금액 합계</span><span class="v">${won(grandTotal(e))}원</span></div>
