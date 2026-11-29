@@ -57,7 +57,7 @@ main{padding:1rem;padding-bottom:7rem;max-width:1400px;margin:0 auto}
 .card h2 small{font-size:.75rem;color:var(--sub);font-weight:500}
 .lbl{display:block;font-size:.85rem;font-weight:700;color:var(--sub);margin:0 0 .3rem}
 .grid{display:grid;gap:.9rem}
-.g2{grid-template-columns:1fr 1fr}
+.g2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .g3{grid-template-columns:repeat(3,1fr)}
 @media (max-width:760px){.g2,.g3{grid-template-columns:1fr}}
 .row{display:flex;gap:.6rem;align-items:center}
@@ -177,6 +177,24 @@ main{padding:1rem;padding-bottom:7rem;max-width:1400px;margin:0 auto}
 .sum-row .v{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;justify-content:flex-end}
 .chip{min-height:2.4rem;padding:0 .8rem;border-radius:999px;border:2px solid var(--line);background:#fff;font-weight:700;font-size:.85rem}
 .chip.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.wk-row{display:flex;align-items:center;justify-content:flex-end;gap:.4rem;row-gap:.5rem;margin-top:.6rem;flex-wrap:wrap}
+.wk-row .stp button{width:2.3rem}
+.wk-g{display:inline-flex;align-items:center;gap:.4rem;margin-left:.4rem}
+.wk-row .stp span{min-width:2rem}
+.fee .sum-row{flex-wrap:nowrap}
+.fee .sum-row .k{min-width:0;white-space:nowrap}
+.fee .sum-row .v{flex-wrap:nowrap;white-space:nowrap}
+.fee .grand{flex-wrap:nowrap}
+.fee .grand .k{white-space:nowrap}
+.fee .grand .v b{white-space:nowrap;font-size:clamp(1.3rem,3.6vw,2.4rem)}
+.fee .grand{padding:1rem 1.1rem;gap:.6rem}
+.fee .grand .k{font-size:1.05rem}
+.fee .sum-row{gap:.6rem}
+.fee .sum-row .k{font-size:1rem}
+.fee .sum-row .v{flex:1;min-width:0;justify-content:flex-end;gap:.35rem}
+.fee .sum-row .v b{font-size:1.1rem!important}
+.fee .money-wrap{flex:1;min-width:0;max-width:16rem}
+.fee .chip{padding:0 .6rem}
 .grand{background:var(--pri);color:#fff;border-radius:var(--radius);padding:1.2rem 1.3rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem}
 .grand .k{font-size:1.2rem;font-weight:900}
 .grand .v{text-align:right}
@@ -540,16 +558,13 @@ function totalHTML(){
     <div>
     <div class="card">
       <h2>📊 물량 합계</h2>
-      <div class="sum-row"><span class="k">총 견적물량</span>
-        <div class="v"><input data-f="sum.cbm" data-num="1" value="${esc(s.cbm)}" placeholder="0" inputmode="decimal" style="width:7rem;text-align:right;font-weight:900"><span class="unit">CBM</span></div>
-      </div>
       <div class="sum-row" style="display:block"><span class="k">차량</span><div style="margin-top:.4rem">${cars}</div></div>
-      <div class="sum-row"><span class="k">작업원</span>
-        <div class="v">
-          <span class="unit">남</span><div class="stp"><button data-act="wk" data-k="m" data-d="-1">−</button><span data-wk="m">${s.m}</span><button data-act="wk" data-k="m" data-d="1">＋</button></div>
-          <span class="unit" style="margin-left:.5rem">여</span><div class="stp"><button data-act="wk" data-k="f" data-d="-1">−</button><span data-wk="f">${s.f}</span><button data-act="wk" data-k="f" data-d="1">＋</button></div>
-          <span style="margin-left:.5rem;font-weight:900">총 <span data-calc="workers" style="color:var(--pri);font-size:1.2rem">${s.m+s.f}</span>명</span>
+      <div class="sum-row" style="display:block"><span class="k">작업원</span>
+        <div class="wk-row">
+          <span class="wk-g"><span class="unit">남</span><div class="stp"><button data-act="wk" data-k="m" data-d="-1">−</button><span data-wk="m">${s.m}</span><button data-act="wk" data-k="m" data-d="1">＋</button></div></span>
+          <span class="wk-g"><span class="unit">여</span><div class="stp"><button data-act="wk" data-k="f" data-d="-1">−</button><span data-wk="f">${s.f}</span><button data-act="wk" data-k="f" data-d="1">＋</button></div></span>
         </div>
+        <div style="text-align:right;font-weight:900;margin-top:.6rem">총 <span data-calc="workers" style="color:var(--pri);font-size:1.2rem">${s.m+s.f}</span>명</div>
       </div>
     </div>
     <div class="card">
@@ -558,11 +573,11 @@ function totalHTML(){
     </div>
     </div>
     <div class="card">
-      <h2>💰 요금</h2>
-      <div class="sum-row"><span class="k">이사 요금</span><div class="v" style="flex:1;max-width:16rem">${moneyInput('sum.fee',s.fee)}</div><div class="ko" data-calc="feeKo">${koMoney(s.fee)}</div></div>
-      <div class="sum-row"><span class="k">부대 작업비</span><div class="v"><b style="font-size:1.2rem">${won(workTotal(e))}</b> 원 <button class="chip" data-act="step" data-s="3">수정</button></div><div class="ko">3단계 '이사부대 작업비' 합계가 자동으로 들어갑니다</div></div>
-      <div class="sum-row"><span class="k">견적외 옵션</span><div class="v"><b style="font-size:1.2rem">${won(optTotal(e))}</b> 원 <button class="chip" data-act="step" data-s="3">수정</button></div><div class="ko">3단계 '견적외 옵션'에서 체크한 항목 합계가 자동으로 들어갑니다</div></div>
-      <div class="grand" style="margin-top:.8rem"><span class="k">견적금액 합계</span><div class="v"><b data-calc="grand">${won(grandTotal(e))}원</b><span data-calc="grandKo">${koMoney(grandTotal(e))}</span></div></div>
+      <h2>💰 요금</h2><div class="fee">
+      <div class="sum-row"><span class="k">이사 요금</span><div class="v">${moneyInput('sum.fee',s.fee)}</div></div>
+      <div class="sum-row"><span class="k">부대 작업비</span><div class="v"><b style="font-size:1.2rem">${won(workTotal(e))}</b> 원 <button class="chip" data-act="step" data-s="3">수정</button></div></div>
+      <div class="sum-row"><span class="k">견적외 옵션</span><div class="v"><b style="font-size:1.2rem">${won(optTotal(e))}</b> 원 <button class="chip" data-act="step" data-s="3">수정</button></div></div>
+      <div class="grand" style="margin-top:.8rem"><span class="k">견적금액 합계</span><div class="v"><b data-calc="grand">${won(grandTotal(e))}원</b></div></div></div>
     </div>
   </div>`;
 }
@@ -605,7 +620,7 @@ function sheetHTML(e){
       <tr><th>고객명</th><td>${esc(e.name)}</td><th>전화번호</th><td>${esc(e.phone)}</td><th>견적일</th><td>${fmtDate(e.dates.est)}</td></tr>
       <tr><th>출발지</th><td colspan="3">${addr(e.from)}</td><th>포장일</th><td>${fmtDate(e.dates.pack)}</td></tr>
       <tr><th>도착지</th><td colspan="3">${addr(e.to)}</td><th>운반일</th><td>${fmtDate(e.dates.move)}</td></tr>
-      <tr><th>이사 유형</th><td>${esc(e.type)}</td><th>이동 거리</th><td colspan="3">${d?`약 ${(d.road||d.straight).toFixed(1)} km${d.min?` (차로 약 ${d.min}분)`:''}${d.road?'':' (직선 거리)'}`:'-'}</td></tr>
+      <tr><th>이사 유형</th><td>${esc(e.type)}</td><th>이동 거리</th><td colspan="3">${d?`약 ${(d.road||d.straight).toFixed(1)}km`:'-'}</td></tr>
     </table>
     <div class="sec">품목 내역</div>
     ${zoneBoxes?`<div class="zones">${zoneBoxes}</div>`:'<div class="memo muted">체크된 품목 없음</div>'}
