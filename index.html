@@ -274,6 +274,7 @@ body.modal-open{overflow:hidden}
 .sheet .grandbox .k{font-size:22px;font-weight:900}
 .sheet .grandbox .v{font-size:32px;font-weight:900}
 .sheet .memo{border:1.5px solid #94a3b8;border-radius:6px;padding:10px 12px;min-height:50px;white-space:pre-wrap;margin-bottom:14px}
+.sheet .opt-note{font-size:13px;line-height:1.5;color:#475569;margin:-6px 0 14px}
 .sheet .foot{font-size:14px;color:#475569;margin-top:10px;border-top:1.5px solid #cbd5e1;padding-top:10px}
 .sheet .muted{color:#94a3b8}
 </style>
@@ -680,7 +681,8 @@ function sheetHTML(e){
         <tr><th>계</th><th class="r">${won(workTotal(e))}원</th></tr></table></div>
       <div><div class="sec">견적외 옵션</div>
         <table>${opts.length?opts.map(o=>`<tr><td>${esc(o.n)}${o.co||o.tel?`<br><span style="font-size:13px;color:#475569">${esc(o.co)} ${esc(o.tel)}</span>`:''}</td><td class="r">${won(o.amt)}원</td></tr>`).join(''):'<tr><td class="muted" colspan="2">없음</td></tr>'}
-        <tr><th>견적외 합계</th><th class="r">${won(optTotal(e))}원</th></tr></table></div>
+        <tr><th>견적외 합계</th><th class="r">${won(optTotal(e))}원</th></tr></table>
+        <div class="opt-note">${esc(NOTICES[0])}</div></div>
     </div>
     <div class="sec">물량 합계</div>
     <table class="eq"><colgroup><col style="width:13%"><col style="width:20.33%"><col style="width:13%"><col style="width:20.33%"><col style="width:13%"><col style="width:20.34%"></colgroup>
@@ -694,7 +696,7 @@ function sheetHTML(e){
       <tr><th>주소</th><td>${esc(b.addr)}</td><th>견적자</th><td>${esc(b.staff)}</td><th>연락처</th><td>${esc(b.staffTel)}</td></tr>
       <tr><th>사업자 번호</th><td colspan="5">${esc(b.bizNo)}</td></tr>
     </table>
-    <div class="foot">${NOTICES.map(t=>`<p>${esc(t)}</p>`).join('')}</div>
+    <div class="foot">${NOTICES.slice(1).map(t=>`<p>${esc(t)}</p>`).join('')}</div>
   </div>`;
 }
 function s0(v){return v===''||v==null?'-':esc(v)}
