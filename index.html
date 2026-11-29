@@ -763,16 +763,12 @@ function openSettings(){
   const b=settings.biz;
   const f=(k,l,ph='',extra='')=>`<div><label class="lbl">${l}</label><input data-set="${k}" value="${esc(getPath(settings,k))}" placeholder="${ph}" ${extra}></div>`;
   const m=modal(`<div class="pane"><div class="bar"><span>설정</span><button class="tbtn" data-close>닫기 ✕</button></div><div class="body"><div style="max-width:52rem;margin:0 auto">
-    <div class="card"><h2>🏷 견적서 상단 표시 <small>견적서 이미지 왼쪽 위와 앱 상단에 나옵니다</small></h2>
+    <div class="card"><h2>🏷 견적서 상단 표시 <small>견적서 제목 위와 앱 상단에 나옵니다</small></h2>
       <div class="grid g2">${f('brand','회사 표시','yes2424')}${f('team','팀','977팀')}</div>
     </div>
     <div class="card"><h2>🏢 사업자 정보 <small>견적서 이미지 하단에 들어갑니다</small></h2>
       <div class="grid g2">${f('biz.name','상호','○○이사')}${f('biz.ceo','대표자')}${f('biz.tel','대표 연락처','','inputmode="tel" data-phone="1"')}${f('biz.bizNo','사업자 번호','000-00-00000')}${f('biz.staff','견적자 (견적꾼)')}${f('biz.staffTel','견적자 연락처','','inputmode="tel" data-phone="1"')}</div>
       <div style="margin-top:.9rem">${f('biz.addr','사업장 주소')}</div>
-    </div>
-    <div class="card"><h2>🗺 거리 계산 <small>선택 사항</small></h2>
-      ${f('kakaoKey','카카오 지도 JavaScript 키',DEFAULT_KAKAO_KEY?'기본 키 사용 중 (바꿀 때만 입력)':'developers.kakao.com 의 JavaScript 키')}
-      <div class="note">키가 없으면 무료 지도(OpenStreetMap)로 계산합니다. 카카오 키를 쓰면 한국 주소 위치를 더 정확하게 찾습니다.<br>도로 거리·시간은 무료 경로 서비스로 계산됩니다.</div>
     </div>
     <div class="card"><h2>💾 백업</h2>
       <div class="note" style="margin:0 0 .8rem">견적서는 이 태블릿의 브라우저에만 저장됩니다. 브라우저 기록을 지우면 사라지니 가끔 백업 파일을 저장해 두세요.</div>
