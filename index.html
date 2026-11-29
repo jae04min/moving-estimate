@@ -101,9 +101,22 @@ main{padding:1rem;padding-bottom:7rem;max-width:1400px;margin:0 auto}
 .empty{text-align:center;color:var(--sub);padding:3rem 1rem}
 
 /* ===== distance ===== */
-.dist{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;background:var(--acc-soft);border:2px solid #fed7aa;border-radius:var(--radius);padding:.9rem 1rem}
-.dist .big{font-size:1.6rem;font-weight:900;color:var(--acc)}
+.dist{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;border-top:1px solid var(--line2);padding-top:1rem}
+.dist .k{font-size:.85rem;font-weight:700;color:var(--sub)}
+.dist .big{font-size:1.3rem;font-weight:900}
+.dist .big span{font-size:1rem;font-weight:500;color:var(--sub)}
 .dist .sm{font-size:.8rem;color:var(--sub)}
+.sz{display:inline-flex;border:2px solid var(--line);border-radius:10px;overflow:hidden;flex-shrink:0}
+.sz button{width:2.6rem;height:2.6rem;font-weight:900;color:var(--sub);background:#fff}
+.sz button + button{border-left:2px solid var(--line)}
+.sz button.on{background:var(--pri);color:#fff}
+.mat .tot{font-size:.75rem;color:var(--sub);min-width:3.4rem;text-align:right}
+.car{display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:.4rem 0}
+.car .nm{font-weight:700;font-size:1.05rem}
+.car.on .nm{color:var(--pri)}
+.img-acts{display:flex;gap:.8rem;margin-bottom:1rem}
+.img-acts .btn{flex:1}
+.top .team{display:inline-block;background:var(--acc);color:#fff;border-radius:999px;padding:.05rem .55rem;font-size:.8rem;margin-left:.3rem;vertical-align:middle}
 .addr-box{border:2px solid var(--line2);border-radius:var(--radius);padding:.8rem}
 .addr-box .tag{display:inline-block;font-weight:900;font-size:.85rem;border-radius:8px;padding:.1rem .6rem;margin-bottom:.5rem}
 .tag.from{background:#dbeafe;color:#1e40af}
@@ -202,7 +215,12 @@ main{padding:1rem;padding-bottom:7rem;max-width:1400px;margin:0 auto}
 #sheetHost{position:absolute;left:-20000px;top:0}
 .sheet{width:1100px;background:#fff;color:#111;padding:44px 48px;font-family:'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;font-size:17px;line-height:1.4}
 .sheet .sh-top{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:4px solid #1e3a8a;padding-bottom:12px;margin-bottom:16px}
-.sheet .sh-top .biz{font-size:16px;font-weight:700;color:#1e3a8a;min-width:240px}
+.sheet .sh-top .biz{min-width:240px}
+.sheet .brand{display:flex;align-items:center;gap:8px}
+.sheet .brand .bn{font-size:30px;font-weight:900;color:#1e3a8a;letter-spacing:-.5px;line-height:1}
+.sheet .brand .tm{font-size:16px;font-weight:900;color:#fff;background:#ea580c;border-radius:999px;padding:4px 12px;line-height:1.2}
+.sheet .brand-sub{font-size:13px;color:#475569;margin-top:6px}
+.sheet .foot p{margin:0 0 4px}
 .sheet .sh-top h1{margin:0;font-size:40px;font-weight:900;letter-spacing:6px;text-align:center;flex:1}
 .sheet .sh-top .no{font-size:16px;text-align:right;min-width:240px}
 .sheet .sh-top .no b{font-size:22px;color:#1e3a8a}
@@ -225,7 +243,7 @@ main{padding:1rem;padding-bottom:7rem;max-width:1400px;margin:0 auto}
 .sheet .grandbox .k{font-size:22px;font-weight:900}
 .sheet .grandbox .v{font-size:32px;font-weight:900}
 .sheet .memo{border:1.5px solid #94a3b8;border-radius:6px;padding:10px 12px;min-height:50px;white-space:pre-wrap;margin-bottom:14px}
-.sheet .foot{font-size:13px;color:#475569;margin-top:10px;border-top:1.5px solid #cbd5e1;padding-top:10px}
+.sheet .foot{font-size:14px;color:#475569;margin-top:10px;border-top:1.5px solid #cbd5e1;padding-top:10px}
 .sheet .muted{color:#94a3b8}
 </style>
 </head>
@@ -260,7 +278,9 @@ const ZONES = [
   {key:'z7', name:'7. 베란다·욕실·창고', items:['세탁기','건조기','화분','앵글','건조대','운동기구','비데','자전거','박스(소/중)','바구니']},
 ];
 const MATS = [['소박스','장'],['중박스','장'],['의류박스','장'],['이불(대)박스','장'],['행거(옷걸이)박스','장'],['바구니','개'],['아이스박스','개'],['전용커버','장'],['패드(대)','장'],['패드(중)','장'],['바닥 보호재','장'],['운반카','개'],['테이프','개'],['에어캡','롤']];
-const WORKS = ['이송작업','계층작업','엘리베이터작업','로프작업','조립식가구','냉장고(문,분리)','에어컨 철거','돌(흙)침대','일반 피아노','대리석 상판','시스템 행거','금고(대.중.소)','TV','안마의자'];
+const CARS = ['1톤','2.5톤','5톤','사다리차'];
+const SIZES = ['대','중','소'];
+const WORKS = ['이송작업','계층작업','엘리베이터작업','워시타워','조립식가구','냉장고(문,분리)','에어컨 철거','돌(흙)침대','일반 피아노','대리석 상판','시스템 행거','금고(대.중.소)','TV','안마의자'];
 const OPTIONS = ['사다리 (출발지)','사다리 (도착지)','에어컨 철거 및 설치','그랜드 피아노','수입(외제)가구','정수기 철거 및 설치','기타 TV','기타'];
 const STEPS = ['기본 정보','품목 체크','작업비·옵션','물량·요금','이미지 저장'];
 
@@ -270,10 +290,10 @@ const CHECK_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width
 /* ========================================================= 저장소 */
 function load(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
 function store(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast('저장 공간 오류: 백업 후 오래된 견적을 지워주세요')}}
-let db = load(LS_DB, []);
+let db = load(LS_DB, []).map(migrate);
 /* 카카오 지도 JavaScript 키: 여기에 넣으면 모든 기기에서 기본으로 사용 (설정에서 바꿀 수 있음) */
 const DEFAULT_KAKAO_KEY = '02287d57fa0e1b45d800767e3de865bc';
-let settings = Object.assign({fs:20, kakaoKey:'', biz:{name:'',addr:'',ceo:'',tel:'',bizNo:'',staff:'',staffTel:''}}, load(LS_SET,{}));
+let settings = Object.assign({fs:20, kakaoKey:'', brand:'yes2424', team:'977팀', biz:{name:'',addr:'',ceo:'',tel:'',bizNo:'',staff:'',staffTel:''}}, load(LS_SET,{}));
 let cur = null, step = 1, zoneIdx = 0, lastImage = null;
 
 function saveCur(){ if(!cur) return; cur.updatedAt=Date.now(); const i=db.findIndex(e=>e.id===cur.id); if(i<0) db.unshift(cur); else db[i]=cur; store(LS_DB,db); }
@@ -293,10 +313,21 @@ function getPath(o,p){return p.split('.').reduce((a,k)=>a==null?a:a[k],o)}
 function setPath(o,p,v){const ks=p.split('.');const last=ks.pop();const t=ks.reduce((a,k)=>a[k],o);t[last]=v}
 
 function estNo(e){const d=e.dates.move||e.dates.pack;return `${e.seq}-${d?d.replace(/-/g,'.'):'이사일 미정'}`}
-function zoneCbm(e,k){return r1(e.zones[k].reduce((s,it)=>s+(it.q>0?num(it.v):0),0))}
 function zoneCount(e,k){return e.zones[k].filter(it=>it.q>0).length}
-function autoCbm(e){return r1(ZONES.reduce((s,z)=>s+zoneCbm(e,z.key),0))}
-function totalCbm(e){return e.sum.cbm!==''&&e.sum.cbm!=null?num(e.sum.cbm):autoCbm(e)}
+function zoneQty(e,k){return e.zones[k].reduce((s,it)=>s+(it.q>0?it.q:0),0)}
+function zoneMatCount(e,k){return MATS.reduce((s,[n])=>s+(+e.zmats[k][n]||0),0)}
+function matTotal(e,n){return ZONES.reduce((s,z)=>s+(+e.zmats[z.key][n]||0),0)}
+function carText(e){return CARS.filter(c=>e.sum.cars[c]>0).map(c=>`${c} ${e.sum.cars[c]}대`).join(' / ')}
+function emptyMats(){const m={};MATS.forEach(([n])=>m[n]=0);return m}
+/* 예전 형식으로 저장된 견적서를 새 형식으로 변환 */
+function migrate(e){
+  if(!e||!e.zones) return e;
+  if(!e.zmats){ e.zmats={}; ZONES.forEach(z=>e.zmats[z.key]=emptyMats()); if(e.mats) Object.keys(e.mats).forEach(n=>{if(n in e.zmats.z1)e.zmats.z1[n]=+e.mats[n]||0}); delete e.mats; }
+  ZONES.forEach(z=>{ if(!e.zmats[z.key]) e.zmats[z.key]=emptyMats(); (e.zones[z.key]||[]).forEach(it=>{ if(it.s===undefined) it.s=''; delete it.v; }); });
+  if(Array.isArray(e.sum.cars)){ const c={}; CARS.forEach(k=>c[k]=0); e.sum.cars.forEach(x=>{const k={'1':'1톤','2.5':'2.5톤','5':'5톤'}[String(x.t)]; if(k) c[k]+=(+x.n||0)}); e.sum.cars=c; }
+  CARS.forEach(k=>{ if(e.sum.cars[k]===undefined) e.sum.cars[k]=0; });
+  return e;
+}
 function workTotal(e){return e.work.reduce((s,w)=>s+(+w.amt||0),0)}
 function optTotal(e){return e.opts.reduce((s,o)=>s+(o.on?(+o.amt||0):0),0)}
 function grandTotal(e){return (+e.sum.fee||0)+workTotal(e)}
@@ -305,25 +336,27 @@ function grandTotal(e){return (+e.sum.fee||0)+workTotal(e)}
 function newEstimate(){
   const maxSeq=Math.max(+load(LS_SEQ,0)||0, ...db.map(e=>e.seq||0), 0);
   const seq=maxSeq+1; store(LS_SEQ,seq);
-  const zones={}; ZONES.forEach(z=>zones[z.key]=z.items.map(n=>({n,q:0,v:'',c:false})));
-  const mats={}; MATS.forEach(([n])=>mats[n]=0);
+  const zones={}, zmats={}; ZONES.forEach(z=>{zones[z.key]=z.items.map(n=>({n,q:0,s:'',c:false})); zmats[z.key]=emptyMats();});
+  const cars={}; CARS.forEach(k=>cars[k]=0);
   return {
     id:'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6), seq, createdAt:Date.now(), updatedAt:Date.now(),
     name:'', phone:'', type:'포장',
     dates:{est:todayISO(), pack:'', move:''},
     from:{addr:'',detail:'',floor:'',elev:''}, to:{addr:'',detail:'',floor:'',elev:''},
     dist:null,
-    zones, mats,
+    zones, zmats,
     work:WORKS.map(n=>({n,amt:0})),
     opts:OPTIONS.map(n=>({n,on:false,amt:0,co:'',tel:''})),
-    sum:{cbm:'',cars:[{t:'',n:0},{t:'',n:0}],m:0,f:0,fee:0},
+    sum:{cbm:'',cars,m:0,f:0,fee:0},
     memo:''
   };
 }
 
 /* ========================================================= 화면 렌더 */
+function renderTitle(){$('#appTitle').innerHTML=settings.brand||settings.team?`${esc(settings.brand)}${settings.team?`<span class="team">${esc(settings.team)}</span>`:''}`:'포장이사 견적서'}
 function render(){
   document.documentElement.style.setProperty('--fs',settings.fs+'px');
+  renderTitle();
   const inEst=!!cur;
   $('#steps').classList.toggle('hidden',!inEst);
   $('#bottom').classList.toggle('hidden',!inEst);
@@ -390,21 +423,21 @@ function distHTML(){
   const d=cur.dist, ready=cur.from.addr.trim()&&cur.to.addr.trim();
   const link=ready?`https://map.kakao.com/?sName=${encodeURIComponent(cur.from.addr)}&eName=${encodeURIComponent(cur.to.addr)}`:'';
   let body;
-  if(!ready) body=`<div class="sm" style="font-size:.95rem">출발지와 도착지 주소를 모두 입력하면 거리가 계산됩니다.</div>`;
+  if(!ready) body=`<div class="sm">출발지와 도착지를 입력하면 거리가 계산됩니다.</div>`;
   else if(d==='loading') body=`<div class="big">계산 중…</div>`;
-  else if(d&&d.err) body=`<div><div style="font-weight:900;color:var(--danger)">${esc(d.err)}</div><div class="sm">주소를 도로명 주소로 정확히 입력해 보세요.</div></div>`;
-  else if(d) body=`<div><div class="sm">${d.road?'차량 이동 거리 (참고용)':'직선 거리'}</div><div class="big">약 ${d.road?d.road.toFixed(1):d.straight.toFixed(1)} km${d.min?` <span style="font-size:1rem;color:var(--sub)">· 차로 약 ${d.min}분</span>`:''}</div><div class="sm">직선 ${d.straight.toFixed(1)} km · ${esc(d.src)}</div></div>`;
-  else body=`<div class="sm" style="font-size:.95rem">아래 버튼을 눌러 거리를 계산하세요.</div>`;
+  else if(d&&d.err) body=`<div style="font-weight:700;color:var(--danger)">${esc(d.err)}</div>`;
+  else if(d) body=`<div class="big">약 ${(d.road||d.straight).toFixed(1)} km${d.min?` <span>· 차로 약 ${d.min}분</span>`:''}${d.road?'':' <span>(직선 거리)</span>'}</div>`;
+  else body=`<div class="sm">거리 계산을 눌러주세요.</div>`;
   return `<div class="dist" id="distBox">
-    <div style="font-size:2rem">🚚</div><div class="grow" style="flex:1;min-width:12rem">${body}</div>
-    ${ready?`<button class="btn acc" data-act="calc-dist">거리 계산</button><a class="btn ghost" href="${link}" target="_blank" rel="noopener">카카오맵 길찾기</a>`:''}
+    <span class="k">이동 거리</span><div style="flex:1;min-width:10rem">${body}</div>
+    ${ready?`<button class="btn ghost" data-act="calc-dist">다시 계산</button><a class="btn ghost" href="${link}" target="_blank" rel="noopener">길찾기</a>`:''}
   </div>`;
 }
 function infoHTML(){
   const e=cur;
   return `
   <div class="card">
-    <h2>👤 고객 정보 <small>NO. <span data-calc="no">${esc(estNo(e))}</span> (자동 부여)</small></h2>
+    <h2>👤 고객 정보 <small>NO. <span data-calc="no">${esc(estNo(e))}</span></small></h2>
     <div class="grid g2">
       <div><label class="lbl">고객명</label><input data-f="name" value="${esc(e.name)}" placeholder="홍길동"></div>
       <div><label class="lbl">전화번호</label><input data-f="phone" data-phone="1" value="${esc(e.phone)}" placeholder="010-0000-0000" inputmode="tel"></div>
@@ -418,7 +451,6 @@ function infoHTML(){
       <div><label class="lbl">포장일</label><input type="date" data-f="dates.pack" value="${e.dates.pack}"></div>
       <div><label class="lbl">운반일 (이사일)</label><input type="date" data-f="dates.move" data-move="1" value="${e.dates.move}"></div>
     </div>
-    <div class="note">견적 번호(NO)는 <b>순번-운반일</b> 로 자동 생성됩니다. 운반일이 없으면 포장일을 사용합니다.</div>
   </div>
   <div class="card">
     <h2>📍 주소 · 거리</h2>
@@ -428,9 +460,17 @@ function infoHTML(){
 }
 
 /* ---------- 2. 품목 체크 ---------- */
+function zoneTabsHTML(){
+  return ZONES.map((zz,i)=>{const c=zoneCount(cur,zz.key);return `<button data-act="zone" data-i="${i}" class="${i===zoneIdx?'on':''}">${zz.name}${c?`<i>${c}</i>`:''}</button>`}).join('');
+}
+function matRowsHTML(){
+  const z=ZONES[zoneIdx], zm=cur.zmats[z.key];
+  return MATS.map(([n,u])=>`<div class="mat ${zm[n]?'on':''}" data-mat-row="${esc(n)}"><span class="nm">${esc(n)}</span><div class="row">
+    <span class="tot" data-mat-total="${esc(n)}">전체 ${matTotal(cur,n)}</span>
+    <div class="stp"><button data-act="mat" data-n="${esc(n)}" data-d="-1">−</button><span data-mat="${esc(n)}">${zm[n]}</span><button data-act="mat" data-n="${esc(n)}" data-d="1">＋</button></div><span class="unit" style="width:1.4rem">${u}</span></div></div>`).join('');
+}
 function itemsHTML(){
   const z=ZONES[zoneIdx], list=cur.zones[z.key];
-  const tabs=ZONES.map((zz,i)=>{const c=zoneCount(cur,zz.key);return `<button data-act="zone" data-i="${i}" class="${i===zoneIdx?'on':''}">${zz.name}${c?`<i>${c}</i>`:''}</button>`}).join('');
   const rows=list.map((it,i)=>{
     const on=it.q>0, p=`zones.${z.key}.${i}`;
     return `<div class="it ${on?'on':''}">
@@ -438,23 +478,22 @@ function itemsHTML(){
            :`<button class="ck" data-act="tog" data-i="${i}"><span class="box">${CHECK_SVG}</span><span class="nm">${esc(it.n)}</span></button>`}
       <div class="ctl">
         <div class="stp"><button data-act="qty" data-i="${i}" data-d="-1">−</button><span data-qty="${i}">${it.q}</span><button data-act="qty" data-i="${i}" data-d="1">＋</button></div>
-        <input class="vol" data-f="${p}.v" data-num="1" value="${esc(it.v)}" placeholder="부피" inputmode="decimal"><span class="unit">CBM</span>
+        <div class="sz">${SIZES.map(s=>`<button data-act="size" data-i="${i}" data-v="${s}" class="${it.s===s?'on':''}">${s}</button>`).join('')}</div>
       </div>
       ${it.c?`<button class="x" data-act="del-item" data-i="${i}" aria-label="삭제">✕</button>`:''}
     </div>`;
   }).join('');
-  const mats=MATS.map(([n,u])=>`<div class="mat ${cur.mats[n]?'on':''}" data-mat-row="${esc(n)}"><span class="nm">${esc(n)}</span><div class="row"><div class="stp"><button data-act="mat" data-n="${esc(n)}" data-d="-1">−</button><span data-mat="${esc(n)}">${cur.mats[n]}</span><button data-act="mat" data-n="${esc(n)}" data-d="1">＋</button></div><span class="unit" style="width:1.4rem">${u}</span></div></div>`).join('');
   return `
-  <div class="ztabs" id="ztabs">${tabs}</div>
+  <div class="ztabs" id="ztabs">${zoneTabsHTML()}</div>
   <div class="items-wrap">
     <div class="card">
-      <div class="row" style="margin-bottom:.8rem"><div class="grow"><div class="zone-title">${z.name}</div><div style="color:var(--sub);font-size:.85rem">품목을 눌러 체크 → 수량·부피 입력</div></div><button class="btn" data-act="add-item">＋ 품목 추가</button></div>
+      <div class="row" style="margin-bottom:.8rem"><div class="grow"><div class="zone-title">${z.name}</div><div style="color:var(--sub);font-size:.85rem">품목을 눌러 체크 → 수량, 대/중/소 선택</div></div><button class="btn" data-act="add-item">＋ 품목 추가</button></div>
       <div class="ilist">${rows}</div>
-      <div class="sub-total"><span>${z.name} 소계 · <span data-calc="zcount">${zoneCount(cur,z.key)}</span>개 품목</span><span><b data-calc="zcbm">${zoneCbm(cur,z.key)}</b> CBM</span></div>
+      <div class="sub-total"><span>${z.name} 소계 · <span data-calc="zcount">${zoneCount(cur,z.key)}</span>개 품목</span><span>총 수량 <b data-calc="zqty">${zoneQty(cur,z.key)}</b></span></div>
     </div>
     <div class="card mats">
-      <h2>📦 포장 재료(자재) <small>모든 구역 공통</small></h2>
-      ${mats}
+      <h2>📦 ${z.name} 포장 재료 <small>구역별 입력 · 전체 합계 자동</small></h2>
+      <div id="matRows">${matRowsHTML()}</div>
     </div>
   </div>`;
 }
@@ -494,22 +533,18 @@ function extraHTML(){
 
 /* ---------- 4. 물량 · 요금 ---------- */
 function totalHTML(){
-  const e=cur, s=e.sum, auto=autoCbm(e);
-  const cars=s.cars.map((c,i)=>`<div class="v" style="width:100%;justify-content:flex-start">
-      <span style="font-weight:700;color:var(--sub);width:3.5rem">차량${i+1}</span>
-      ${['1','2.5','5'].map(t=>`<button class="chip ${c.t===t?'on':''}" data-act="ton" data-i="${i}" data-v="${t}">${t}톤</button>`).join('')}
-      <input data-f="sum.cars.${i}.t" data-num="1" value="${esc(c.t)}" placeholder="톤" inputmode="decimal" style="width:5rem;text-align:right"><span class="unit">톤</span>
-      <div class="stp"><button data-act="car" data-i="${i}" data-d="-1">−</button><span data-car="${i}">${c.n}</span><button data-act="car" data-i="${i}" data-d="1">＋</button></div><span class="unit">대</span>
-    </div>`).join('');
+  const e=cur, s=e.sum;
+  const cars=CARS.map(c=>`<div class="car ${s.cars[c]?'on':''}"><span class="nm">${c}</span><div class="row"><div class="stp"><button data-act="car" data-v="${c}" data-d="-1">−</button><span>${s.cars[c]}</span><button data-act="car" data-v="${c}" data-d="1">＋</button></div><span class="unit">대</span></div></div>`).join('');
+  const mats=MATS.filter(([n])=>matTotal(e,n)>0).map(([n,u])=>`<span class="chip on" style="display:inline-flex;align-items:center">${esc(n)} ${matTotal(e,n)}${u}</span>`).join(' ');
   return `
   <div class="grid g2" style="align-items:start">
+    <div>
     <div class="card">
       <h2>📊 물량 합계</h2>
       <div class="sum-row"><span class="k">총 견적물량</span>
-        <div class="v"><input data-f="sum.cbm" data-num="1" id="cbmIn" value="${esc(s.cbm)}" placeholder="${auto}" inputmode="decimal" style="width:7rem;text-align:right;font-weight:900"><span class="unit">CBM</span><button class="chip" data-act="cbm-auto">자동 (${auto})</button></div>
-        <div class="ko">품목 부피 합계: <b data-calc="auto">${auto}</b> CBM · 비워두면 자동 합계를 사용합니다</div>
+        <div class="v"><input data-f="sum.cbm" data-num="1" value="${esc(s.cbm)}" placeholder="0" inputmode="decimal" style="width:7rem;text-align:right;font-weight:900"><span class="unit">CBM</span></div>
       </div>
-      <div class="sum-row"><span class="k">차량</span>${cars}</div>
+      <div class="sum-row" style="display:block"><span class="k">차량</span><div style="margin-top:.4rem">${cars}</div></div>
       <div class="sum-row"><span class="k">작업원</span>
         <div class="v">
           <span class="unit">남</span><div class="stp"><button data-act="wk" data-k="m" data-d="-1">−</button><span data-wk="m">${s.m}</span><button data-act="wk" data-k="m" data-d="1">＋</button></div>
@@ -517,6 +552,11 @@ function totalHTML(){
           <span style="margin-left:.5rem;font-weight:900">총 <span data-calc="workers" style="color:var(--pri);font-size:1.2rem">${s.m+s.f}</span>명</span>
         </div>
       </div>
+    </div>
+    <div class="card">
+      <h2>📦 포장 재료 합계 <small>모든 구역 합산</small></h2>
+      <div style="display:flex;flex-wrap:wrap;gap:.4rem">${mats||'<span style="color:var(--sub)">입력된 자재가 없습니다</span>'}</div>
+    </div>
     </div>
     <div class="card">
       <h2>💰 요금</h2>
@@ -531,41 +571,42 @@ function totalHTML(){
 /* ---------- 5. 이미지 ---------- */
 function imageHTML(){
   return `
-  <div class="card">
-    <div class="row" style="flex-wrap:wrap">
-      <div class="grow"><h2 style="margin:0">🖼 견적서 이미지</h2><div style="color:var(--sub);font-size:.9rem">체크한 품목만 정리되어 들어갑니다. 고객에게 바로 보내세요.</div></div>
-      <button class="btn acc big" data-act="share" id="btnShare">📤 카톡 보내기 · 사진 저장</button>
-      <button class="btn pri big" data-act="print">🖨 바로 인쇄</button>
-      <button class="btn ghost big" data-act="download">⬇ 파일로 저장</button>
-    </div>
-    <div class="note"><b>📤 버튼</b>을 누르면 아이패드 공유 창이 열립니다. <b>카카오톡</b>을 고르면 고객에게 바로 보내지고, <b>'이미지 저장'</b>을 고르면 사진 앱에 저장됩니다.<br><b>🖨 바로 인쇄</b>는 A4 한 장으로 프린터(AirPrint) 인쇄 창을 엽니다. 인쇄 창이 안 뜨면 📤 공유 창에서 <b>'프린트'</b>를 고르세요.</div>
+  <div class="img-acts">
+    <button class="btn pri big" data-act="share">이미지 저장</button>
+    <button class="btn ghost big" data-act="print">인쇄하기</button>
   </div>
   <div class="preview" id="preview"><div class="spin">견적서 이미지를 만드는 중…</div></div>`;
 }
 
 /* ========================================================= 견적서 이미지 (시트) */
+const NOTICES = [
+  '※ 이사 견적외 옵션은 이사 관련 비용절약과 고품질 서비스를 제공받기 위한 전문업체와의 계약입니다. 고객님께서 직접 의뢰하셔야 하나, 이사사업자에게 전문업체 안내를 요청하여 안내를 받으실 수 있습니다. 다만, 전문업체별 현금영수증등의 거래 증빙 자료는 이사 후 비용지급시 해당전문업체를 통해 직접 받으셔야 합니다. (견적의 옵션비용은 이사사업자 발급 불가)',
+  '※ 이 견적품목 이외의 물품에 대하여는 포장, 운반 및 정리 하지 않으며, 견적당시보다 초과되는 물량에 대한 비용은 고객부담 입니다.',
+  '※ 포장 후 포장재 위에 세부적으로 기록을 하여야 원래대로 정확한 정리가 가능합니다. (예: 안방-서랍장-1단)'
+];
 function sheetHTML(e){
   const b=settings.biz;
   const zoneBoxes=ZONES.map(z=>{
     const its=e.zones[z.key].filter(it=>it.q>0);
     if(!its.length) return '';
-    return `<div class="zone"><h4>${z.name}</h4><table><tr><th>품목</th><th class="r">수량</th><th class="r">부피</th></tr>
-      ${its.map(it=>`<tr><td>${esc(it.n)}</td><td class="r">${it.q}</td><td class="r">${it.v!==''?esc(it.v):'<span class="muted">-</span>'}</td></tr>`).join('')}
-      <tr class="st"><td>소계</td><td class="r">${its.reduce((s,i)=>s+i.q,0)}</td><td class="r">${zoneCbm(e,z.key)}</td></tr></table></div>`;
+    return `<div class="zone"><h4>${z.name}</h4><table><tr><th>품목</th><th class="r">크기</th><th class="r">수량</th></tr>
+      ${its.map(it=>`<tr><td>${esc(it.n)}</td><td class="r">${it.s?esc(it.s):'<span class="muted">-</span>'}</td><td class="r">${it.q}</td></tr>`).join('')}
+      <tr class="st"><td>소계</td><td></td><td class="r">${zoneQty(e,z.key)}</td></tr></table></div>`;
   }).join('');
-  const mats=MATS.filter(([n])=>e.mats[n]>0).map(([n,u])=>`<span>${esc(n)} <b>${e.mats[n]}</b>${u}</span>`).join('');
+  const mats=MATS.filter(([n])=>matTotal(e,n)>0).map(([n,u])=>`<span>${esc(n)} <b>${matTotal(e,n)}</b>${u}</span>`).join('');
   const works=e.work.filter(w=>+w.amt>0);
   const opts=e.opts.filter(o=>o.on);
-  const cars=e.sum.cars.filter(c=>c.t||c.n).map(c=>`${c.t||'-'}톤 ${c.n}대`).join(' / ')||'-';
-  const addr=(a)=>`${esc(a.addr)} ${esc(a.detail)}${a.floor||a.elev?`<br><span style="font-size:14px;color:#475569">${a.floor?esc(a.floor):''}${a.floor&&a.elev?' · ':''}${a.elev?'엘리베이터 '+esc(a.elev):''}</span>`:''}`;
+  const cars=carText(e)||'-';
+  const addr=(a)=>`${esc(a.addr)} ${esc(a.detail)}${a.floor||a.elev?`<br><span style="font-size:14px;color:#475569">${a.floor?esc(a.floor):''}${a.floor&&a.elev?', ':''}${a.elev?'엘리베이터 '+esc(a.elev):''}</span>`:''}`;
   const d=e.dist&&e.dist!=='loading'&&!e.dist.err?e.dist:null;
+  const brand=settings.brand||settings.team?`<div class="brand"><span class="bn">${esc(settings.brand)}</span>${settings.team?`<span class="tm">${esc(settings.team)}</span>`:''}</div>${b.name?`<div class="brand-sub">${esc(b.name)}</div>`:''}`:esc(b.name);
   return `<div class="sheet">
-    <div class="sh-top"><div class="biz">${esc(b.name)}</div><h1>포장이사 견적서</h1><div class="no">NO. <b>${esc(estNo(e))}</b></div></div>
+    <div class="sh-top"><div class="biz">${brand}</div><h1>포장이사 견적서</h1><div class="no">NO. <b>${esc(estNo(e))}</b></div></div>
     <table>
       <tr><th>고객명</th><td>${esc(e.name)}</td><th>전화번호</th><td>${esc(e.phone)}</td><th>견적일</th><td>${fmtDate(e.dates.est)}</td></tr>
       <tr><th>출발지</th><td colspan="3">${addr(e.from)}</td><th>포장일</th><td>${fmtDate(e.dates.pack)}</td></tr>
       <tr><th>도착지</th><td colspan="3">${addr(e.to)}</td><th>운반일</th><td>${fmtDate(e.dates.move)}</td></tr>
-      <tr><th>이사 유형</th><td>${esc(e.type)}</td><th>이동 거리</th><td colspan="3">${d?`약 ${(d.road||d.straight).toFixed(1)} km${d.min?` (차로 약 ${d.min}분)`:''}`:'-'}</td></tr>
+      <tr><th>이사 유형</th><td>${esc(e.type)}</td><th>이동 거리</th><td colspan="3">${d?`약 ${(d.road||d.straight).toFixed(1)} km${d.min?` (차로 약 ${d.min}분)`:''}${d.road?'':' (직선 거리)'}`:'-'}</td></tr>
     </table>
     <div class="sec">품목 내역</div>
     ${zoneBoxes?`<div class="zones">${zoneBoxes}</div>`:'<div class="memo muted">체크된 품목 없음</div>'}
@@ -581,8 +622,9 @@ function sheetHTML(e){
     </div>
     <div class="sec">물량 합계</div>
     <table>
-      <tr><th>총 견적물량</th><td>${totalCbm(e)} CBM</td><th>차량</th><td>${esc(cars)}</td><th>작업원</th><td>남 ${e.sum.m} · 여 ${e.sum.f} / 총 ${e.sum.m+e.sum.f}명</td></tr>
-      <tr><th>이사 요금</th><td colspan="2" class="r">${won(e.sum.fee)}원</td><th>부대 작업비</th><td colspan="2" class="r">${won(workTotal(e))}원</td></tr>
+      <tr><th>총 견적물량</th><td>${s0(e.sum.cbm)} CBM</td><th>작업원</th><td>남 ${e.sum.m}, 여 ${e.sum.f} / 총 ${e.sum.m+e.sum.f}명</td></tr>
+      <tr><th>차량</th><td colspan="3">${esc(cars)}</td></tr>
+      <tr><th>이사 요금</th><td class="r">${won(e.sum.fee)}원</td><th>부대 작업비</th><td class="r">${won(workTotal(e))}원</td></tr>
     </table>
     <div class="grandbox"><span class="k">견적금액 합계</span><span class="v">${won(grandTotal(e))}원</span></div>
     ${e.memo.trim()?`<div class="sec">특이사항</div><div class="memo">${esc(e.memo)}</div>`:''}
@@ -591,9 +633,10 @@ function sheetHTML(e){
       <tr><th>주소</th><td>${esc(b.addr)}</td><th>견적자</th><td>${esc(b.staff)}</td><th>연락처</th><td>${esc(b.staffTel)}</td></tr>
       <tr><th>사업자 번호</th><td colspan="5">${esc(b.bizNo)}</td></tr>
     </table>
-    <div class="foot">※ 이 견적품목 이외의 물품에 대하여는 포장·운반 및 정리하지 않으며, 견적 당시보다 초과되는 물량에 대한 비용은 고객부담입니다.<br>※ 견적외 옵션은 고객님께서 전문업체와 직접 계약하시는 항목이며, 해당 비용의 거래 증빙은 전문업체를 통해 받으셔야 합니다.</div>
+    <div class="foot">${NOTICES.map(t=>`<p>${esc(t)}</p>`).join('')}</div>
   </div>`;
 }
+function s0(v){return v===''||v==null?'-':esc(v)}
 async function makeImage(){
   const host=$('#sheetHost'); host.innerHTML=sheetHTML(cur);
   const box=$('#preview');
@@ -723,6 +766,9 @@ function openSettings(){
   const b=settings.biz;
   const f=(k,l,ph='',extra='')=>`<div><label class="lbl">${l}</label><input data-set="${k}" value="${esc(getPath(settings,k))}" placeholder="${ph}" ${extra}></div>`;
   const m=modal(`<div class="pane"><div class="bar"><span>설정</span><button class="tbtn" data-close>닫기 ✕</button></div><div class="body"><div style="max-width:52rem;margin:0 auto">
+    <div class="card"><h2>🏷 견적서 상단 표시 <small>견적서 이미지 왼쪽 위와 앱 상단에 나옵니다</small></h2>
+      <div class="grid g2">${f('brand','회사 표시','yes2424')}${f('team','팀','977팀')}</div>
+    </div>
     <div class="card"><h2>🏢 사업자 정보 <small>견적서 이미지 하단에 들어갑니다</small></h2>
       <div class="grid g2">${f('biz.name','상호','○○이사')}${f('biz.ceo','대표자')}${f('biz.tel','대표 연락처','','inputmode="tel" data-phone="1"')}${f('biz.bizNo','사업자 번호','000-00-00000')}${f('biz.staff','견적자 (견적꾼)')}${f('biz.staffTel','견적자 연락처','','inputmode="tel" data-phone="1"')}</div>
       <div style="margin-top:.9rem">${f('biz.addr','사업장 주소')}</div>
@@ -736,12 +782,12 @@ function openSettings(){
       <div class="row" style="flex-wrap:wrap"><button class="btn pri" data-act="backup">⬇ 백업 파일 저장</button><label class="btn ghost">⬆ 백업 불러오기<input type="file" accept="application/json" id="restoreIn" class="hidden"></label></div>
     </div>
   </div></div></div>`,true);
-  m.addEventListener('input',ev=>{const k=ev.target.dataset.set;if(!k)return;if(ev.target.dataset.phone)ev.target.value=fmtPhone(ev.target.value);setPath(settings,k,ev.target.value.trim());if(k==='kakaoKey')kakaoPromise=null;saveSettings()});
+  m.addEventListener('input',ev=>{const k=ev.target.dataset.set;if(!k)return;if(ev.target.dataset.phone)ev.target.value=fmtPhone(ev.target.value);setPath(settings,k,ev.target.value.trim());if(k==='kakaoKey')kakaoPromise=null;saveSettings();if(k==='brand'||k==='team')renderTitle()});
   m.querySelector('#restoreIn').addEventListener('change',async ev=>{
     const file=ev.target.files[0]; if(!file) return;
     try{const data=JSON.parse(await file.text()); if(!Array.isArray(data.estimates)) throw 0;
       if(!await ask(`백업의 견적서 ${data.estimates.length}건을 불러올까요?\n(같은 견적서는 덮어씁니다)`,'불러오기')) return;
-      data.estimates.forEach(e=>{const i=db.findIndex(x=>x.id===e.id);if(i<0)db.push(e);else db[i]=e});
+      data.estimates.map(migrate).forEach(e=>{const i=db.findIndex(x=>x.id===e.id);if(i<0)db.push(e);else db[i]=e});
       if(data.settings) Object.assign(settings,data.settings);
       store(LS_DB,db); saveSettings(); m.remove(); render(); toast('백업을 불러왔습니다');
     }catch(err){toast('올바른 백업 파일이 아닙니다')}
@@ -757,9 +803,9 @@ function updateCalc(){
   if(!cur) return;
   const z=ZONES[zoneIdx], set=(k,v)=>document.querySelectorAll(`[data-calc="${k}"]`).forEach(el=>el.textContent=v);
   set('no',estNo(cur)); $('#hdrNo').textContent='NO. '+estNo(cur);
-  set('zcbm',zoneCbm(cur,z.key)); set('zcount',zoneCount(cur,z.key));
+  set('zqty',zoneQty(cur,z.key)); set('zcount',zoneCount(cur,z.key));
   set('work',won(workTotal(cur))); set('opt',won(optTotal(cur)));
-  set('auto',autoCbm(cur)); set('workers',cur.sum.m+cur.sum.f);
+  set('workers',cur.sum.m+cur.sum.f);
   set('grand',won(grandTotal(cur))+'원'); set('grandKo',koMoney(grandTotal(cur))); set('feeKo',koMoney(cur.sum.fee));
 }
 
@@ -774,7 +820,7 @@ document.addEventListener('click',async ev=>{
     case 'backup': backup(); return;
     case 'home': cur=null; render(); return;
     case 'new': cur=newEstimate(); saveCur(); step=1; zoneIdx=0; render(); toast(`새 견적서 NO. ${estNo(cur)}`); return;
-    case 'open': cur=db.find(e=>e.id===t.dataset.id); step=1; zoneIdx=0; render(); return;
+    case 'open': cur=migrate(db.find(e=>e.id===t.dataset.id)); step=1; zoneIdx=0; render(); return;
     case 'del-est': {const e=db.find(x=>x.id===t.dataset.id); if(await ask(`NO. ${estNo(e)} ${e.name||''}\n견적서를 삭제할까요? 되돌릴 수 없습니다.`,'삭제',true)){db=db.filter(x=>x.id!==e.id);store(LS_DB,db);render()} return;}
     case 'step': step=+t.dataset.s; render(); window.scrollTo(0,0); return;
     case 'prev':
@@ -792,18 +838,17 @@ document.addEventListener('click',async ev=>{
     case 'zone': zoneIdx=i; render(); return;
     case 'tog': {const it=cur.zones[z.key][i]; it.q=it.q>0?0:1; break;}
     case 'qty': {const it=cur.zones[z.key][i]; it.q=Math.max(0,it.q+d); if((it.q===0)!==(it.q-d===0)) break; t.parentElement.querySelector('span').textContent=it.q; saveCur(); updateCalc(); renderZoneTabs(); return;}
-    case 'add-item': {const n=await promptText(`${z.name}에 추가할 품목 이름`,'예: 안마의자'); if(!n) return; cur.zones[z.key].push({n,q:1,v:'',c:true}); break;}
+    case 'add-item': {const n=await promptText(`${z.name}에 추가할 품목 이름`,'예: 안마의자'); if(!n) return; cur.zones[z.key].push({n,q:1,s:'',c:true}); break;}
     case 'del-item': cur.zones[z.key].splice(i,1); break;
-    case 'mat': {const n=t.dataset.n; cur.mats[n]=Math.max(0,(cur.mats[n]||0)+d); document.querySelector(`[data-mat="${CSS.escape(n)}"]`).textContent=cur.mats[n]; document.querySelector(`[data-mat-row="${CSS.escape(n)}"]`).classList.toggle('on',cur.mats[n]>0); saveCur(); return;}
+    case 'mat': {const n=t.dataset.n, zm=cur.zmats[z.key]; zm[n]=Math.max(0,(+zm[n]||0)+d); saveCur(); $('#matRows').innerHTML=matRowsHTML(); return;}
+    case 'size': {const it=cur.zones[z.key][i]; it.s=it.s===t.dataset.v?'':t.dataset.v; if(!it.q) it.q=1; break;}
     case 'add-work': cur.work.push({n:'',amt:0}); saveCur(); rerender(); const ins=document.querySelectorAll('.wrow input:not(.money)'); ins[ins.length-1]?.focus(); return;
     case 'del-work': cur.work.splice(i,1); break;
     case 'add-opt': cur.opts.push({n:'',on:true,amt:0,co:'',tel:''}); saveCur(); rerender(); const oi=document.querySelectorAll('.opt .head input:not(.money)'); oi[oi.length-1]?.focus(); return;
     case 'del-opt': cur.opts.splice(i,1); break;
     case 'tog-opt': cur.opts[i].on=!cur.opts[i].on; break;
-    case 'ton': cur.sum.cars[i].t=t.dataset.v; if(!cur.sum.cars[i].n) cur.sum.cars[i].n=1; break;
-    case 'car': cur.sum.cars[i].n=Math.max(0,cur.sum.cars[i].n+d); break;
+    case 'car': {const c=t.dataset.v; cur.sum.cars[c]=Math.max(0,(+cur.sum.cars[c]||0)+d); break;}
     case 'wk': cur.sum[t.dataset.k]=Math.max(0,cur.sum[t.dataset.k]+d); t.parentElement.querySelector('span').textContent=cur.sum[t.dataset.k]; saveCur(); updateCalc(); return;
-    case 'cbm-auto': cur.sum.cbm=''; break;
     case 'share': shareImage(); return;
     case 'download': downloadImage(); return;
     case 'print': printImage(); return;
@@ -811,7 +856,7 @@ document.addEventListener('click',async ev=>{
   }
   saveCur(); rerender();
 });
-function renderZoneTabs(){const el=$('#ztabs');if(!el)return;const x=el.scrollLeft;el.innerHTML=ZONES.map((zz,i)=>{const c=zoneCount(cur,zz.key);return `<button data-act="zone" data-i="${i}" class="${i===zoneIdx?'on':''}">${zz.name}${c?`<i>${c}</i>`:''}</button>`}).join('');el.scrollLeft=x}
+function renderZoneTabs(){const el=$('#ztabs');if(!el)return;const x=el.scrollLeft;el.innerHTML=zoneTabsHTML();el.scrollLeft=x}
 
 document.addEventListener('input',ev=>{
   const el=ev.target, p=el.dataset.f; if(!p||!cur) return;
@@ -822,7 +867,6 @@ document.addEventListener('input',ev=>{
   setPath(cur,p,v);
   if(el.dataset.addr) cur.dist=null;
   saveCur(); updateCalc();
-  if(p.startsWith('zones.')&&p.endsWith('.v')) renderZoneTabs();
 });
 document.addEventListener('change',ev=>{
   const el=ev.target;
