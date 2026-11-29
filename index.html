@@ -366,6 +366,23 @@ function migrate(e){
   ['from','to'].forEach(k=>{const a=e[k]=e[k]||{}; ['addr','detail','floor','elev'].forEach(f=>a[f]=S(a[f]))});
   if(e.dist&&typeof e.dist==='object'&&!e.dist.err){const x=e.dist; e.dist={straight:+x.straight||0,road:x.road==null?null:(+x.road||0),min:x.min==null?null:N(x.min),src:S(x.src)}} else if(e.dist&&e.dist.err){e.dist={err:S(e.dist.err)}} else e.dist=null;
   ZONES.forEach(z=>{e.zones[z.key]=(Array.isArray(e.zones[z.key])?e.zones[z.key]:[]).filter(it=>it&&typeof it==='object').map(it=>({n:S(it.n),q:N(it.q),s:sizesOf(S(it.n)).includes(it.s)?it.s:'',c:!!it.c}))});
+  /* 예전에 만든 견적서도 지금 품목 목록에 맞춤: 빠진 기본 품목은 채우고, 목록에서 없어진 품목은 체크 안 된 것만 정리 (체크한 내용은 그대로 둠) */
+  ZONES.forEach(z=>{
+    const cur=e.zones[z.key], want={};
+    z.items.forEach(n=>want[n]=(want[n]||0)+1);
+    const kept=cur.filter(it=>it.c||it.q>0||want[it.n]);
+    const have={}; kept.forEach(it=>{if(!it.c&&want[it.n])have[it.n]=(have[it.n]||0)+1});
+    const out=[];
+    const used={};
+    z.items.forEach(n=>{
+      used[n]=(used[n]||0)+1;
+      if(used[n]>(have[n]||0)) out.push({n,q:0,s:'',c:false,_new:true});
+    });
+    /* 기본 품목 순서대로 정렬하고, 직접 추가했거나 목록에서 빠졌지만 체크된 품목은 뒤에 둠 */
+    const order=[]; const pool=kept.slice();
+    z.items.forEach(n=>{const i=pool.findIndex(it=>!it.c&&it.n===n); if(i>=0) order.push(pool.splice(i,1)[0]); else {const j=out.findIndex(it=>it.n===n); if(j>=0){const x=out.splice(j,1)[0]; delete x._new; order.push(x);}}});
+    e.zones[z.key]=order.concat(pool);
+  });
   e.work=(Array.isArray(e.work)?e.work:[]).map(w=>{const n=S(w&&w.n); const vs=Array.isArray(w&&w.vs)?w.vs.map(S).slice(0,6):(WORK_VARIANTS[n]||[]); return {n,amt:N(w&&w.amt),vs,v:vs.includes(w&&w.v)?w.v:''}});
   e.opts=(Array.isArray(e.opts)?e.opts:[]).map(o=>({n:S(o&&o.n),on:!!(o&&o.on),amt:N(o&&o.amt),co:S(o&&o.co),tel:S(o&&o.tel)}));
   e.sum=e.sum||{}; e.sum.m=N(e.sum.m); e.sum.f=N(e.sum.f); e.sum.fee=N(e.sum.fee); e.sum.cbm=S(e.sum.cbm);
