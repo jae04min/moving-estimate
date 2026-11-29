@@ -274,8 +274,8 @@ body.modal-open{overflow:hidden}
 .sheet .grandbox .k{font-size:22px;font-weight:900}
 .sheet .grandbox .v{font-size:32px;font-weight:900}
 .sheet .memo{border:1.5px solid #94a3b8;border-radius:6px;padding:10px 12px;min-height:50px;white-space:pre-wrap;margin-bottom:14px}
-.sheet .opt-note{font-size:13px;line-height:1.5;color:#475569;margin:-6px 0 14px}
-.sheet .foot{font-size:14px;color:#475569;margin-top:10px;border-top:1.5px solid #cbd5e1;padding-top:10px}
+.sheet .opt-note{font-size:13px;line-height:1.5;color:#475569;margin:-6px 0 14px;word-break:keep-all}
+.sheet .foot{word-break:keep-all;font-size:14px;color:#475569;margin-top:10px;border-top:1.5px solid #cbd5e1;padding-top:10px}
 .sheet .muted{color:#94a3b8}
 </style>
 </head>
@@ -643,7 +643,7 @@ function imageHTML(){
 
 /* ========================================================= 견적서 이미지 (시트) */
 const NOTICES = [
-  '※ 이사 견적외 옵션은 이사 관련 비용절약과 고품질 서비스를 제공받기 위한 전문업체와의 계약입니다. 고객님께서 직접 의뢰하셔야 하나, 이사사업자에게 전문업체 안내를 요청하여 안내를 받으실 수 있습니다. 다만, 전문업체별 현금영수증등의 거래 증빙 자료는 이사 후 비용지급시 해당전문업체를 통해 직접 받으셔야 합니다. (견적의 옵션비용은 이사사업자 발급 불가)',
+  '※ 이사 견적외 옵션은 이사 관련 비용절약과 고품질 서비스를 제공받기 위한 전문업체와의 계약입니다. 고객님께서 직접 의뢰하셔야 하나, 이사사업자에게 전문업체 안내를 요청하여 안내를 받으실 수 있습니다. 다만, 전문업체별 현금영수증등의 거래 증빙 자료는 이사 후 비용지급시 해당전문업체를 통해 직접 받으셔야 합니다.\n(견적의 옵션비용은 이사사업자 발급 불가)',
   '※ 이 견적품목 이외의 물품에 대하여는 포장, 운반 및 정리 하지 않으며, 견적당시보다 초과되는 물량에 대한 비용은 고객부담 입니다.',
   '※ 포장 후 포장재 위에 세부적으로 기록을 하여야 원래대로 정확한 정리가 가능합니다. (예: 안방-서랍장-1단)'
 ];
@@ -682,7 +682,7 @@ function sheetHTML(e){
       <div><div class="sec">견적외 옵션</div>
         <table>${opts.length?opts.map(o=>`<tr><td>${esc(o.n)}${o.co||o.tel?`<br><span style="font-size:13px;color:#475569">${esc(o.co)} ${esc(o.tel)}</span>`:''}</td><td class="r">${won(o.amt)}원</td></tr>`).join(''):'<tr><td class="muted" colspan="2">없음</td></tr>'}
         <tr><th>견적외 합계</th><th class="r">${won(optTotal(e))}원</th></tr></table>
-        <div class="opt-note">${esc(NOTICES[0])}</div></div>
+        <div class="opt-note">${NOTICES[0].split('\n').map(esc).join('<br>')}</div></div>
     </div>
     <div class="sec">물량 합계</div>
     <table class="eq"><colgroup><col style="width:13%"><col style="width:20.33%"><col style="width:13%"><col style="width:20.33%"><col style="width:13%"><col style="width:20.34%"></colgroup>
