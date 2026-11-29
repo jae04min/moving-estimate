@@ -2,7 +2,7 @@
    - 앱 파일(화면, 아이콘, 이미지 변환 프로그램)을 아이패드에 저장해 둡니다.
    - 인터넷이 되면 앱 화면은 항상 최신 버전을 받아 저장하고, 안 되면 저장된 것을 씁니다.
    - 주소 검색·거리 계산(카카오, OpenStreetMap 등)은 저장하지 않습니다. */
-const VERSION = 'mv-2026-11-29-1';
+const VERSION = 'mv-2026-11-29-2';
 const APP = 'app-' + VERSION;
 const FONTS = 'fonts-v1';
 const CORE = [
@@ -10,6 +10,7 @@ const CORE = [
   './index.html',
   './manifest.webmanifest',
   './apple-touch-icon.png',
+  './icon-192.png',
   './icon-512.png',
   './vendor/html2canvas.min.js'
 ];
