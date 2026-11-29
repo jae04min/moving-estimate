@@ -15,7 +15,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" integrity="sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<!-- 이미지 변환 프로그램(html2canvas 1.4.1): 인터넷 없이도 쓰도록 앱 안에 포함, 원본과 같은지 지문 검사 -->
+<script defer src="vendor/html2canvas.min.js" integrity="sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H"></script>
 <script defer src="https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
 <style>
 :root{
@@ -116,6 +117,7 @@ main{padding:1rem;padding-bottom:7rem;max-width:1400px;margin:0 auto}
 .car.on .nm{color:var(--pri)}
 .img-acts{display:flex;gap:.8rem;margin-bottom:1rem}
 .img-acts .btn{flex:1}
+.top .offline{background:#fde68a;color:#78350f;border-radius:999px;padding:.2rem .7rem;font-size:.85rem;font-weight:700;white-space:nowrap}
 .top .team{display:inline-block;background:var(--acc);color:#fff;border-radius:999px;padding:.05rem .55rem;font-size:.8rem;margin-left:.3rem;vertical-align:middle}
 .addr-box{border:2px solid var(--line2);border-radius:var(--radius);padding:.8rem}
 .addr-box .tag{display:inline-block;font-weight:900;font-size:.85rem;border-radius:8px;padding:.1rem .6rem;margin-bottom:.5rem}
@@ -284,6 +286,7 @@ body.modal-open{overflow:hidden}
 <header class="top">
   <h1 id="appTitle">포장이사 견적서</h1>
   <span class="no hidden" id="hdrNo"></span>
+  <span class="offline hidden" id="offChip">인터넷 없음</span>
   <span class="sp"></span>
   <button class="tbtn" data-act="fs" data-d="-2" aria-label="글자 작게">가−</button>
   <button class="tbtn" data-act="fs" data-d="2" aria-label="글자 크게">가+</button>
@@ -745,6 +748,7 @@ function shareImage(){
 
 /* ========================================================= 주소 검색 / 거리 */
 function openPostcode(side){
+  if(!navigator.onLine){ toast('인터넷이 없어 주소 검색을 쓸 수 없습니다. 주소를 직접 입력해 주세요'); return; }
   if(typeof daum==='undefined'||!daum.Postcode){ toast('주소 검색을 불러오지 못했습니다. 직접 입력해 주세요'); return; }
   const m=modal(`<div class="pane"><div class="bar"><span>${side==='from'?'출발지':'도착지'} 주소 검색</span><button class="tbtn" data-close>닫기 ✕</button></div><div class="body" id="pcBody" style="padding:0"></div></div>`,true);
   new daum.Postcode({
@@ -790,6 +794,7 @@ async function geocode(addr){
 function haversine(a,b){const R=6371,t=x=>x*Math.PI/180;const dLat=t(b.lat-a.lat),dLon=t(b.lon-a.lon);const h=Math.sin(dLat/2)**2+Math.cos(t(a.lat))*Math.cos(t(b.lat))*Math.sin(dLon/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
 async function calcDistance(){
   if(!cur.from.addr.trim()||!cur.to.addr.trim()) return;
+  if(!navigator.onLine){ cur.dist={err:'인터넷 연결 시 계산됩니다'}; saveCur(); refreshDist(); return; }
   const id=cur.id; cur.dist='loading'; refreshDist();
   const [a,b]=await Promise.all([geocode(cur.from.addr),geocode(cur.to.addr)]);
   if(!cur||cur.id!==id) return;
@@ -944,6 +949,15 @@ document.addEventListener('change',ev=>{
 });
 
 render();
+
+/* 인터넷 없이 쓰기: 앱 파일을 아이패드에 저장 (https 주소나 localhost에서만 동작) */
+if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')){
+  window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+function updateOnline(){ $('#offChip').classList.toggle('hidden',navigator.onLine); }
+window.addEventListener('online',()=>{updateOnline(); if(cur&&cur.dist&&cur.dist.err==='인터넷 연결 시 계산됩니다'){cur.dist=null; saveCur(); if(step===1) calcDistance();}});
+window.addEventListener('offline',updateOnline);
+updateOnline();
 </script>
 </body>
 </html>
