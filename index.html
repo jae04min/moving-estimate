@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" integrity="sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script defer src="https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
 <style>
 :root{
@@ -310,7 +310,7 @@ const CHECK_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width
 /* ========================================================= 저장소 */
 function load(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
 function store(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast('저장 공간 오류: 백업 후 오래된 견적을 지워주세요')}}
-let db = load(LS_DB, []).map(migrate);
+let db = (Array.isArray(load(LS_DB, []))?load(LS_DB, []):[]).map(migrate).filter(Boolean);
 /* 카카오 지도 JavaScript 키: 여기에 넣으면 모든 기기에서 기본으로 사용 (설정에서 바꿀 수 있음) */
 const DEFAULT_KAKAO_KEY = '02287d57fa0e1b45d800767e3de865bc';
 let settings = Object.assign({fs:20, kakaoKey:'', brand:'yes2424', team:'977팀', biz:{name:'',addr:'',ceo:'',tel:'',bizNo:'',staff:'',staffTel:''}}, load(LS_SET,{}));
@@ -341,7 +341,20 @@ function carText(e){return CARS.filter(c=>e.sum.cars[c]>0).map(c=>`${c} ${e.sum.
 function emptyMats(){const m={};MATS.forEach(([n])=>m[n]=0);return m}
 /* 예전 형식으로 저장된 견적서를 새 형식으로 변환 */
 function migrate(e){
-  if(!e||!e.zones) return e;
+  if(!e||typeof e!=='object'||!e.zones) return null;
+  /* 백업 파일 등에서 들어온 값 정리: 숫자는 숫자로, 날짜는 날짜 형식만, 글자는 글자로 (악성 코드가 섞여 들어오는 것 방지) */
+  const N=v=>{const n=Math.floor(+v);return isFinite(n)&&n>=0?n:0}, S=v=>v==null?'':String(v), D=v=>/^\d{4}-\d{2}-\d{2}$/.test(v)?v:'';
+  if(!/^[a-z0-9]+$/i.test(S(e.id))) e.id='e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  e.seq=N(e.seq)||1; e.name=S(e.name); e.phone=S(e.phone); e.type=S(e.type); e.memo=S(e.memo);
+  e.dates=e.dates||{}; ['est','pack','move'].forEach(k=>e.dates[k]=D(e.dates[k]));
+  ['from','to'].forEach(k=>{const a=e[k]=e[k]||{}; ['addr','detail','floor','elev'].forEach(f=>a[f]=S(a[f]))});
+  if(e.dist&&typeof e.dist==='object'&&!e.dist.err){const x=e.dist; e.dist={straight:+x.straight||0,road:x.road==null?null:(+x.road||0),min:x.min==null?null:N(x.min),src:S(x.src)}} else if(e.dist&&e.dist.err){e.dist={err:S(e.dist.err)}} else e.dist=null;
+  ZONES.forEach(z=>{e.zones[z.key]=(Array.isArray(e.zones[z.key])?e.zones[z.key]:[]).filter(it=>it&&typeof it==='object').map(it=>({n:S(it.n),q:N(it.q),s:SIZES.includes(it.s)?it.s:'',c:!!it.c}))});
+  e.work=(Array.isArray(e.work)?e.work:[]).map(w=>({n:S(w&&w.n),amt:N(w&&w.amt)}));
+  e.opts=(Array.isArray(e.opts)?e.opts:[]).map(o=>({n:S(o&&o.n),on:!!(o&&o.on),amt:N(o&&o.amt),co:S(o&&o.co),tel:S(o&&o.tel)}));
+  e.sum=e.sum||{}; e.sum.m=N(e.sum.m); e.sum.f=N(e.sum.f); e.sum.fee=N(e.sum.fee); e.sum.cbm=S(e.sum.cbm);
+  if(e.sum.cars&&!Array.isArray(e.sum.cars)&&typeof e.sum.cars==='object'){const c={}; CARS.forEach(k=>c[k]=N(e.sum.cars[k])); e.sum.cars=c;} else if(!Array.isArray(e.sum.cars)) e.sum.cars={};
+  if(e.zmats&&typeof e.zmats==='object'){ZONES.forEach(z=>{const src=e.zmats[z.key]||{}; const m=emptyMats(); MATS.forEach(([n])=>m[n]=N(src[n])); e.zmats[z.key]=m;})}
   if(!e.zmats){ e.zmats={}; ZONES.forEach(z=>e.zmats[z.key]=emptyMats()); if(e.mats) Object.keys(e.mats).forEach(n=>{if(n in e.zmats.z1)e.zmats.z1[n]=+e.mats[n]||0}); delete e.mats; }
   ZONES.forEach(z=>{ if(!e.zmats[z.key]) e.zmats[z.key]=emptyMats(); (e.zones[z.key]||[]).forEach(it=>{ if(it.s===undefined) it.s=''; delete it.v; }); });
   if(Array.isArray(e.sum.cars)){ const c={}; CARS.forEach(k=>c[k]=0); e.sum.cars.forEach(x=>{const k={'1':'1톤','2.5':'2.5톤','5':'5톤'}[String(x.t)]; if(k) c[k]+=(+x.n||0)}); e.sum.cars=c; }
@@ -807,8 +820,8 @@ function openSettings(){
     const file=ev.target.files[0]; if(!file) return;
     try{const data=JSON.parse(await file.text()); if(!Array.isArray(data.estimates)) throw 0;
       if(!await ask(`백업의 견적서 ${data.estimates.length}건을 불러올까요?\n(같은 견적서는 덮어씁니다)`,'불러오기')) return;
-      data.estimates.map(migrate).forEach(e=>{const i=db.findIndex(x=>x.id===e.id);if(i<0)db.push(e);else db[i]=e});
-      if(data.settings) Object.assign(settings,data.settings);
+      data.estimates.map(migrate).filter(Boolean).forEach(e=>{const i=db.findIndex(x=>x.id===e.id);if(i<0)db.push(e);else db[i]=e});
+      if(data.settings&&typeof data.settings==='object'){const t=data.settings; if(t.biz&&typeof t.biz==='object') Object.keys(settings.biz).forEach(k=>{if(k in t.biz) settings.biz[k]=String(t.biz[k]??'')}); ['brand','team'].forEach(k=>{if(k in t) settings[k]=String(t[k]??'')}); if(isFinite(+t.fs)) settings.fs=Math.max(16,Math.min(30,+t.fs));}
       store(LS_DB,db); saveSettings(); m.remove(); render(); toast('백업을 불러왔습니다');
     }catch(err){toast('올바른 백업 파일이 아닙니다')}
   });
