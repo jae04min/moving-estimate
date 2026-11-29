@@ -661,7 +661,9 @@ async function makeImage(){
     const scale=Math.min(2, Math.sqrt(16e6/area));
     const canvas=await html2canvas(el,{scale,backgroundColor:'#ffffff',useCORS:true,logging:false});
     lastImage=canvas;
-    if($('#preview')) $('#preview').innerHTML=`<img src="${canvas.toDataURL('image/png')}" alt="견적서 이미지">`;
+    const url=canvas.toDataURL('image/png');
+    preparePrint(url);
+    if($('#preview')) $('#preview').innerHTML=`<img src="${url}" alt="견적서 이미지">`;
   }catch(err){ box.innerHTML='<div class="spin">이미지 생성 실패: '+esc(err.message)+'</div>'; }
 }
 function fileName(){return `견적서_${estNo(cur)}_${cur.name||'고객'}.png`.replace(/[\\/:*?"<>|\s]+/g,'_')}
@@ -670,13 +672,16 @@ function downloadImage(){
   const a=document.createElement('a'); a.href=lastImage.toDataURL('image/png'); a.download=fileName(); document.body.appendChild(a); a.click(); a.remove();
   toast('이미지를 저장했습니다');
 }
-function printImage(){
-  if(!lastImage) return toast('이미지를 만드는 중입니다. 잠시 후 다시 눌러주세요');
+/* 이미지가 만들어질 때 인쇄용 영역도 미리 채워 둠 → 버튼을 누르는 즉시 인쇄 창을 열 수 있음 */
+function preparePrint(dataUrl){
   let pa=$('#printArea');
   if(!pa){pa=document.createElement('div');pa.id='printArea';document.body.appendChild(pa)}
-  const img=new Image();
-  img.onload=()=>{pa.innerHTML='';pa.appendChild(img);setTimeout(()=>window.print(),150)};
-  img.src=lastImage.toDataURL('image/png');
+  pa.innerHTML=`<img src="${dataUrl}" alt="">`;
+}
+function printImage(){
+  const img=document.querySelector('#printArea img');
+  if(!lastImage||!img||!img.complete) return toast('이미지를 만드는 중입니다. 잠시 후 다시 눌러주세요');
+  window.print();
 }
 function shareImage(){
   if(!lastImage) return toast('이미지를 만드는 중입니다');
