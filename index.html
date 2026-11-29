@@ -225,6 +225,8 @@ main{padding:1rem;padding-bottom:7rem;max-width:1400px;margin:0 auto}
 .sheet table{width:100%;border-collapse:collapse;margin-bottom:14px}
 .sheet th,.sheet td{border:1.5px solid #94a3b8;padding:7px 10px;text-align:left;vertical-align:top}
 .sheet th{background:#eef2ff;font-weight:700;white-space:nowrap;width:1%}
+.sheet table.eq{table-layout:fixed}
+.sheet table.eq th{width:auto}
 .sheet .sec{font-size:19px;font-weight:900;margin:18px 0 8px;padding-left:10px;border-left:6px solid #1e3a8a}
 .sheet .zones{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:6px}
 .sheet .zone{border:1.5px solid #94a3b8;border-radius:6px;overflow:hidden}
@@ -328,7 +330,7 @@ function migrate(e){
 }
 function workTotal(e){return e.work.reduce((s,w)=>s+(+w.amt||0),0)}
 function optTotal(e){return e.opts.reduce((s,o)=>s+(o.on?(+o.amt||0):0),0)}
-function grandTotal(e){return (+e.sum.fee||0)+workTotal(e)}
+function grandTotal(e){return (+e.sum.fee||0)+workTotal(e)+optTotal(e)}
 
 /* ========================================================= 새 견적 */
 function newEstimate(){
@@ -519,7 +521,6 @@ function extraHTML(){
         ${opts}
         <button class="btn block" data-act="add-opt">＋ 옵션 추가</button>
         <div class="total-line"><span>견적외 합계</span><span><b data-calc="opt">${won(optTotal(e))}</b> 원</span></div>
-        <div class="note">※ 견적외 옵션은 고객이 전문업체와 직접 계약하는 항목으로, <b>견적금액 합계에는 포함되지 않습니다.</b></div>
       </div>
       <div class="card">
         <h2>📝 특이사항</h2>
@@ -560,8 +561,8 @@ function totalHTML(){
       <h2>💰 요금</h2>
       <div class="sum-row"><span class="k">이사 요금</span><div class="v" style="flex:1;max-width:16rem">${moneyInput('sum.fee',s.fee)}</div><div class="ko" data-calc="feeKo">${koMoney(s.fee)}</div></div>
       <div class="sum-row"><span class="k">부대 작업비</span><div class="v"><b style="font-size:1.2rem">${won(workTotal(e))}</b> 원 <button class="chip" data-act="step" data-s="3">수정</button></div><div class="ko">3단계 '이사부대 작업비' 합계가 자동으로 들어갑니다</div></div>
+      <div class="sum-row"><span class="k">견적외 옵션</span><div class="v"><b style="font-size:1.2rem">${won(optTotal(e))}</b> 원 <button class="chip" data-act="step" data-s="3">수정</button></div><div class="ko">3단계 '견적외 옵션'에서 체크한 항목 합계가 자동으로 들어갑니다</div></div>
       <div class="grand" style="margin-top:.8rem"><span class="k">견적금액 합계</span><div class="v"><b data-calc="grand">${won(grandTotal(e))}원</b><span data-calc="grandKo">${koMoney(grandTotal(e))}</span></div></div>
-      ${optTotal(e)?`<div class="note">별도: 견적외 옵션 합계 <b>${won(optTotal(e))}원</b> (견적금액에 미포함)</div>`:''}
     </div>
   </div>`;
 }
@@ -591,7 +592,7 @@ function sheetHTML(e){
       ${its.map(it=>`<tr><td>${esc(it.n)}</td><td class="r">${it.s?esc(it.s):'<span class="muted">-</span>'}</td><td class="r">${it.q}</td></tr>`).join('')}
       <tr class="st"><td>소계</td><td></td><td class="r">${zoneQty(e,z.key)}</td></tr></table></div>`;
   }).join('');
-  const mats=MATS.filter(([n])=>matTotal(e,n)>0).map(([n,u])=>`<span>${esc(n)} <b>${matTotal(e,n)}</b>${u}</span>`).join('');
+  const mats=MATS.filter(([n])=>matTotal(e,n)>0).map(([n])=>`${esc(n)} ${matTotal(e,n)}`).join(' / ');
   const works=e.work.filter(w=>+w.amt>0);
   const opts=e.opts.filter(o=>o.on);
   const cars=carText(e)||'-';
@@ -614,14 +615,14 @@ function sheetHTML(e){
       <div><div class="sec">이사부대 작업비</div>
         <table>${works.length?works.map(w=>`<tr><td>${esc(w.n)}</td><td class="r">${won(w.amt)}원</td></tr>`).join(''):'<tr><td class="muted" colspan="2">없음</td></tr>'}
         <tr><th>계</th><th class="r">${won(workTotal(e))}원</th></tr></table></div>
-      <div><div class="sec">견적외 옵션 <span style="font-size:13px;font-weight:500;color:#475569">(견적금액 미포함)</span></div>
+      <div><div class="sec">견적외 옵션</div>
         <table>${opts.length?opts.map(o=>`<tr><td>${esc(o.n)}${o.co||o.tel?`<br><span style="font-size:13px;color:#475569">${esc(o.co)} ${esc(o.tel)}</span>`:''}</td><td class="r">${won(o.amt)}원</td></tr>`).join(''):'<tr><td class="muted" colspan="2">없음</td></tr>'}
         <tr><th>견적외 합계</th><th class="r">${won(optTotal(e))}원</th></tr></table></div>
     </div>
     <div class="sec">물량 합계</div>
-    <table>
-      <tr><th>차량</th><td>${esc(cars)}</td><th>작업원</th><td>남 ${e.sum.m}, 여 ${e.sum.f} / 총 ${e.sum.m+e.sum.f}명</td></tr>
-      <tr><th>이사 요금</th><td class="r">${won(e.sum.fee)}원</td><th>부대 작업비</th><td class="r">${won(workTotal(e))}원</td></tr>
+    <table class="eq"><colgroup><col style="width:13%"><col style="width:20.33%"><col style="width:13%"><col style="width:20.33%"><col style="width:13%"><col style="width:20.34%"></colgroup>
+      <tr><th>차량</th><td colspan="2">${esc(cars)}</td><th>작업원</th><td colspan="2">남 ${e.sum.m}, 여 ${e.sum.f} / 총 ${e.sum.m+e.sum.f}명</td></tr>
+      <tr><th>이사 요금</th><td class="r">${won(e.sum.fee)}원</td><th>부대 작업비</th><td class="r">${won(workTotal(e))}원</td><th>견적외 옵션</th><td class="r">${won(optTotal(e))}원</td></tr>
     </table>
     <div class="grandbox"><span class="k">견적금액 합계</span><span class="v">${won(grandTotal(e))}원</span></div>
     ${e.memo.trim()?`<div class="sec">특이사항</div><div class="memo">${esc(e.memo)}</div>`:''}
