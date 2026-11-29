@@ -156,8 +156,18 @@ main{padding:1rem;padding-bottom:7rem;max-width:1400px;margin:0 auto}
 .mat .stp span{min-width:3rem}
 
 /* ===== extra ===== */
-.wrow{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto;gap:.5rem;align-items:center;margin-bottom:.5rem}
-.wrow .wvar{grid-column:1/-1;justify-self:start;margin-bottom:.3rem}
+.wrow{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;gap:.5rem;align-items:center;margin-bottom:.5rem}
+/* 작업 이름 칸 안에 종류 버튼을 함께 넣음 (예: 냉장고 [문2개|문4개]) */
+.wname{display:flex;align-items:center;flex-wrap:wrap;gap:.3rem;min-width:0;min-height:2.6rem;border:2px solid var(--line);border-radius:10px;background:#fff;padding:.2rem .25rem .2rem 0}
+.wname:focus-within{border-color:var(--pri);box-shadow:0 0 0 3px var(--pri-soft)}
+.wname input{flex:1 1 4.5rem;min-width:0;border:none;min-height:2.2rem;padding:.3rem .7rem;background:transparent}
+.wname input:focus{box-shadow:none}
+.extra-grid{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+@media (max-width:900px){.extra-grid{grid-template-columns:minmax(0,1fr)}}
+.wvar{display:inline-flex;gap:2px;padding:2px;border-radius:8px;background:var(--bg);flex-shrink:0;margin-left:auto}
+.wvar button{min-height:2.2rem;padding:0 .5rem;border-radius:6px;font-size:.8rem;font-weight:700;color:var(--sub);white-space:nowrap;transition:background .15s,color .15s}
+.wvar button:active{transform:scale(.97)}
+.wvar button.on{background:var(--pri);color:#fff}
 .money{text-align:right;font-weight:700}
 .money-wrap{position:relative}
 .money-wrap input{padding-right:2rem}
@@ -166,9 +176,9 @@ main{padding:1rem;padding-bottom:7rem;max-width:1400px;margin:0 auto}
 .total-line b{font-size:1.4rem;color:var(--pri)}
 .opt{border:2px solid var(--line2);border-radius:12px;padding:.6rem;margin-bottom:.6rem}
 .opt.on{border-color:var(--pri);background:#f5f8ff}
-.opt .head{display:grid;grid-template-columns:auto minmax(0,1.3fr) minmax(0,1fr) auto;gap:.5rem;align-items:center}
-.opt .det{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-top:.5rem;padding-left:2.6rem}
-@media (max-width:640px){.opt .head{grid-template-columns:auto 1fr auto}.opt .head .money-wrap{grid-column:2/3}.opt .det{padding-left:0}.wrow{grid-template-columns:1fr auto}.wrow .money-wrap{grid-column:1/2}}
+.opt .head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.5rem;align-items:center}
+.opt .det{display:grid;grid-template-columns:8rem minmax(0,1fr) minmax(0,1fr);gap:.5rem;margin-top:.5rem;padding-left:2.6rem}
+@media (max-width:640px){.opt .head{grid-template-columns:auto 1fr auto}.opt .det{padding-left:0}.wrow{grid-template-columns:1fr auto}.wrow .money-wrap{grid-column:1/2}}
 .note{font-size:.8rem;color:var(--sub);background:#f8fafc;border-radius:10px;padding:.7rem .8rem;margin-top:.6rem}
 
 /* ===== totals ===== */
@@ -541,13 +551,13 @@ function itemsHTML(){
 function moneyInput(path,val,ph='0'){return `<div class="money-wrap"><input class="money" data-f="${path}" data-money="1" value="${val?won(val):''}" placeholder="${ph}" inputmode="numeric"></div>`}
 function extraHTML(){
   const e=cur;
-  const works=e.work.map((w,i)=>`<div class="wrow"><input data-f="work.${i}.n" value="${esc(w.n)}" placeholder="작업 이름">${moneyInput(`work.${i}.amt`,w.amt)}<button class="x" data-act="del-work" data-i="${i}" aria-label="삭제">✕</button>${w.vs&&w.vs.length?`<div class="wvar sz">${w.vs.map(v=>`<button data-act="wvar" data-i="${i}" data-v="${esc(v)}" class="${w.v===v?'on':''}">${esc(v)}</button>`).join('')}</div>`:''}</div>`).join('');
+  const works=e.work.map((w,i)=>`<div class="wrow"><div class="wname"><input data-f="work.${i}.n" value="${esc(w.n)}" placeholder="작업 이름"${w.vs&&w.vs.length?` style="flex:1 0 auto;width:${(w.n.length*1.05+1.6).toFixed(1)}em"`:''}>${w.vs&&w.vs.length?`<div class="wvar" role="group" aria-label="${esc(w.n)} 종류">${w.vs.map(v=>`<button data-act="wvar" data-i="${i}" data-v="${esc(v)}" class="${w.v===v?'on':''}" aria-pressed="${w.v===v}">${esc(v)}</button>`).join('')}</div>`:''}</div>${moneyInput(`work.${i}.amt`,w.amt)}<button class="x" data-act="del-work" data-i="${i}" aria-label="삭제">✕</button></div>`).join('');
   const opts=e.opts.map((o,i)=>`<div class="opt ${o.on?'on':''}">
-    <div class="head"><button class="box" data-act="tog-opt" data-i="${i}">${CHECK_SVG}</button><input data-f="opts.${i}.n" value="${esc(o.n)}" placeholder="옵션 이름">${moneyInput(`opts.${i}.amt`,o.amt)}<button class="x" data-act="del-opt" data-i="${i}" aria-label="삭제">✕</button></div>
-    <div class="det"><input data-f="opts.${i}.co" value="${esc(o.co)}" placeholder="상호 (업체명)"><input data-f="opts.${i}.tel" data-phone="1" value="${esc(o.tel)}" placeholder="연락처" inputmode="tel"></div>
+    <div class="head"><button class="box" data-act="tog-opt" data-i="${i}">${CHECK_SVG}</button><input data-f="opts.${i}.n" value="${esc(o.n)}" placeholder="옵션 이름"><button class="x" data-act="del-opt" data-i="${i}" aria-label="삭제">✕</button></div>
+    <div class="det">${moneyInput(`opts.${i}.amt`,o.amt)}<input data-f="opts.${i}.co" value="${esc(o.co)}" placeholder="상호 (업체명)"><input data-f="opts.${i}.tel" data-phone="1" value="${esc(o.tel)}" placeholder="연락처" inputmode="tel"></div>
   </div>`).join('');
   return `
-  <div class="grid g2" style="align-items:start">
+  <div class="grid g2 extra-grid" style="align-items:start">
     <div class="card">
       <h2>🛠 이사부대 작업비 <small>단위: 원 · 이름도 수정 가능</small></h2>
       ${works}
