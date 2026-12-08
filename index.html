@@ -133,6 +133,7 @@ main{padding:1rem;padding-bottom:7rem;max-width:1400px;margin:0 auto}
 .car.on .nm{color:var(--pri)}
 .img-acts{display:flex;gap:.8rem;margin-bottom:1rem}
 .img-acts .btn{flex:1}
+.print-tip{margin:-.3rem 0 1rem;text-align:right;color:#475569;font-size:.9rem}
 .top .offline{background:#fde68a;color:#78350f;border-radius:999px;padding:.2rem .7rem;font-size:.85rem;font-weight:700;white-space:nowrap}
 .top .team{display:inline-block;background:var(--acc);color:#fff;border-radius:999px;padding:.05rem .55rem;font-size:.8rem;margin-left:.3rem;vertical-align:middle}
 .addr-box{border:2px solid var(--line2);border-radius:var(--radius);padding:.8rem}
@@ -350,7 +351,7 @@ let db = (Array.isArray(load(LS_DB, []))?load(LS_DB, []):[]).map(migrate).filter
 /* 카카오 지도 JavaScript 키: 여기에 넣으면 모든 기기에서 기본으로 사용 (설정에서 바꿀 수 있음) */
 const DEFAULT_KAKAO_KEY = '02287d57fa0e1b45d800767e3de865bc';
 let settings = Object.assign({fs:20, kakaoKey:'', brand:'yes2424', team:'977팀', biz:{name:'',addr:'',ceo:'',tel:'',bizNo:'',staff:'',staffTel:''}}, load(LS_SET,{}));
-let cur = null, step = 1, zoneIdx = 0, lastImage = null;
+let cur = null, step = 1, zoneIdx = 0, lastImage = null, lastPdf = null;
 
 function saveCur(){ if(!cur) return; cur.updatedAt=Date.now(); const i=db.findIndex(e=>e.id===cur.id); if(i<0) db.unshift(cur); else db[i]=cur; store(LS_DB,db); }
 function saveSettings(){ store(LS_SET,settings); }
@@ -657,6 +658,7 @@ function imageHTML(){
     <button class="btn pri big" data-act="share">이미지 저장</button>
     <button class="btn ghost big" data-act="print">인쇄하기</button>
   </div>
+  <p class="print-tip">인쇄하기 → 나오는 창에서 <b>프린트</b> → 프린터 선택 후 <b>프린트</b></p>
   <div class="preview" id="preview"><div class="spin">견적서 이미지를 만드는 중…</div></div>`;
 }
 
@@ -721,7 +723,7 @@ function sheetHTML(e){
 function s0(v){return v===''||v==null?'-':esc(v)}
 async function makeImage(){
   const host=$('#sheetHost'); host.innerHTML=sheetHTML(cur);
-  const box=$('#preview');
+  const box=$('#preview'); lastImage=null; lastPdf=null;
   if(typeof html2canvas==='undefined'){ box.innerHTML='<div class="spin">이미지 기능을 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.</div>'; return; }
   try{
     if(document.fonts&&document.fonts.ready) await document.fonts.ready;
@@ -732,6 +734,7 @@ async function makeImage(){
     lastImage=canvas;
     const url=canvas.toDataURL('image/png');
     preparePrint(url);
+    try{ lastPdf=new File([imagePdf(canvas)],fileName().replace(/\.png$/,'.pdf'),{type:'application/pdf'}); }catch(e){ lastPdf=null; }
     if($('#preview')) $('#preview').innerHTML=`<img src="${url}" alt="견적서 이미지">`;
   }catch(err){ box.innerHTML='<div class="spin">이미지 생성 실패: '+esc(err.message)+'</div>'; }
 }
@@ -747,9 +750,39 @@ function preparePrint(dataUrl){
   if(!pa){pa=document.createElement('div');pa.id='printArea';document.body.appendChild(pa)}
   pa.innerHTML=`<img src="${dataUrl}" alt="">`;
 }
-function printImage(){
+/* 견적서 이미지를 A4 한 장짜리 PDF로 만듦 (인터넷 없이, 추가 프로그램 없이) */
+function imagePdf(canvas){
+  const jpg=atob(canvas.toDataURL('image/jpeg',0.92).split(',')[1]);
+  const W=595.28, H=841.89, M=22.68;               // A4(pt), 여백 8mm
+  const r=Math.min((W-2*M)/canvas.width,(H-2*M)/canvas.height);
+  const w=+(canvas.width*r).toFixed(2), h=+(canvas.height*r).toFixed(2);
+  const x=+((W-w)/2).toFixed(2), y=+(H-M-h).toFixed(2);   // 가운데, 위쪽 정렬
+  const draw=`q ${w} 0 0 ${h} ${x} ${y} cm /Im0 Do Q`;
+  const objs=[
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`,
+    `<< /Type /XObject /Subtype /Image /Width ${canvas.width} /Height ${canvas.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n${jpg}\nendstream`,
+    `<< /Length ${draw.length} >>\nstream\n${draw}\nendstream`
+  ];
+  let out='%PDF-1.4\n%\xE2\xE3\xCF\xD3\n'; const offs=[];
+  objs.forEach((o,i)=>{ offs.push(out.length); out+=`${i+1} 0 obj\n${o}\nendobj\n`; });
+  const xref=out.length;
+  out+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`+offs.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('');
+  out+=`trailer\n<< /Size ${objs.length+1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
+  const bytes=new Uint8Array(out.length);
+  for(let i=0;i<out.length;i++) bytes[i]=out.charCodeAt(i)&255;
+  return bytes;
+}
+/* 인쇄하기: 미리 만들어 둔 PDF를 아이패드 공유 창으로 바로 넘김 → '프린트'를 누르면 프린터 선택 화면
+   (공유를 못 하는 기기에서는 브라우저 인쇄 창) */
+async function printImage(){
   const img=document.querySelector('#printArea img');
-  if(!lastImage||!img||!img.complete) return toast('이미지를 만드는 중입니다. 잠시 후 다시 눌러주세요');
+  if(!lastImage||!img||!img.complete) return toast('견적서를 만드는 중입니다. 잠시 후 다시 눌러주세요');
+  if(lastPdf&&navigator.canShare&&navigator.canShare({files:[lastPdf]})){
+    try{ await navigator.share({files:[lastPdf]}); return; }
+    catch(e){ if(e.name==='AbortError') return; }
+  }
   window.print();
 }
 function shareImage(){
