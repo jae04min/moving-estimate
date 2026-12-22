@@ -792,15 +792,21 @@ function imagePdf(canvases){
   for(let i=0;i<out.length;i++) bytes[i]=out.charCodeAt(i)&255;
   return bytes;
 }
-/* 인쇄하기: 견적서 PDF(고객용·업체용 2쪽)를 공유 목록으로 넘김 → PeriPage 앱을 골라 바로 인쇄
-   (따로 저장하지 않음. 공유를 못 하는 기기에서는 브라우저 인쇄 창) */
+/* 인쇄하기: 견적서를 공유 목록으로 넘김 → PeriPage 앱을 골라 바로 인쇄 (따로 저장하지 않음)
+   PDF(고객용·업체용 2쪽)를 먼저 넘기고, 기기가 PDF 공유를 못 하면 이미지 2장으로 넘김.
+   둘 다 못 하는 기기에서만 브라우저 인쇄 창 */
 async function printImage(){
   const imgs=[...document.querySelectorAll('#printArea img')];
   if(!lastImages.length||!imgs.length||!imgs.every(i=>i.complete)) return toast('견적서를 만드는 중입니다. 잠시 후 다시 눌러주세요');
-  if(lastPdf&&navigator.canShare&&navigator.canShare({files:[lastPdf]})){
-    try{ await navigator.share({files:[lastPdf],title:'포장이사 견적서'}); return; }
+  const tries=[];
+  if(lastPdf) tries.push([lastPdf]);
+  if(lastPngs.length===COPIES.length) tries.push(lastPngs);
+  for(const files of tries){
+    if(!(navigator.canShare&&navigator.canShare({files}))) continue;
+    try{ await navigator.share({files,title:'포장이사 견적서'}); return; }
     catch(e){ if(e.name==='AbortError') return; }
   }
+  toast('이 브라우저는 앱으로 넘기기를 지원하지 않아 인쇄 화면을 엽니다');
   window.print();
 }
 /* 이미지 저장: 고객용·업체용 두 장을 한 번에 공유 창으로 */
