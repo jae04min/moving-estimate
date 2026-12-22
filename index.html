@@ -264,38 +264,38 @@ body.modal-open{overflow:hidden}
 /* ===== printable sheet (image export) ===== */
 #sheetHost{position:absolute;left:-20000px;top:0}
 .sheet{width:1100px;background:#fff;color:#111;padding:44px 48px;font-family:'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;font-size:17px;line-height:1.4}
-.sheet .sh-top{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:4px solid #1e3a8a;padding-bottom:12px;margin-bottom:16px}
-.sheet .sh-top .biz{min-width:240px;font-size:15px;color:#475569}
+.sheet .sh-top{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:4px solid #000;padding-bottom:12px;margin-bottom:16px}
+.sheet .sh-top .biz{min-width:240px;font-size:15px;color:#222}
 .sheet .sh-top .ttl{flex:1;text-align:center}
-.sheet .sh-top .brand{font-size:18px;font-weight:700;color:#1e3a8a;margin-bottom:4px;letter-spacing:0}
+.sheet .sh-top .brand{font-size:18px;font-weight:700;color:#000;margin-bottom:4px;letter-spacing:0}
 .sheet .foot p{margin:0 0 4px}
 .sheet .sh-top h1{margin:0;font-size:40px;font-weight:900;letter-spacing:6px}
 .sheet .sh-top .no{font-size:16px;text-align:right;min-width:240px}
-.sheet .sh-top .no b{font-size:22px;color:#1e3a8a}
+.sheet .sh-top .no b{font-size:22px;color:#000}
 .sheet table{width:100%;border-collapse:collapse;margin-bottom:14px}
-.sheet th,.sheet td{border:1.5px solid #94a3b8;padding:7px 10px;text-align:left;vertical-align:top}
-.sheet th{background:#eef2ff;font-weight:700;white-space:nowrap;width:1%}
+.sheet th,.sheet td{border:1.5px solid #555;padding:7px 10px;text-align:left;vertical-align:top}
+.sheet th{background:#ececec;font-weight:700;white-space:nowrap;width:1%}
 .sheet table.eq{table-layout:fixed}
 .sheet table.eq th{width:auto}
-.sheet .sec{font-size:19px;font-weight:900;margin:18px 0 8px;padding-left:10px;border-left:6px solid #1e3a8a}
+.sheet .sec{font-size:19px;font-weight:900;margin:18px 0 8px;padding-left:10px;border-left:6px solid #000}
 .sheet .zones{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:6px}
-.sheet .zone{border:1.5px solid #94a3b8;border-radius:6px;overflow:hidden}
-.sheet .zone h4{margin:0;background:#1e3a8a;color:#fff;padding:6px 10px;font-size:16px}
+.sheet .zone{border:1.5px solid #555;border-radius:6px;overflow:hidden}
+.sheet .zone h4{margin:0;background:#dcdcdc;color:#000;border-bottom:1.5px solid #555;padding:6px 10px;font-size:16px;font-weight:900}
 .sheet .zone table{margin:0}
-.sheet .zone th,.sheet .zone td{border:none;border-bottom:1px solid #e2e8f0;padding:4px 10px;font-size:15px}
-.sheet .zone th{background:#f8fafc;font-size:13px;color:#475569}
+.sheet .zone th,.sheet .zone td{border:none;border-bottom:1px solid #bbb;padding:4px 10px;font-size:15px}
+.sheet .zone th{background:#f2f2f2;font-size:13px;color:#222}
 .sheet .zone td.r,.sheet td.r,.sheet th.r{text-align:right}
-.sheet .zone tr.st td{background:#eef2ff;font-weight:900;border-bottom:none}
+.sheet .zone tr.st td{background:#ececec;font-weight:900;border-bottom:none}
 .sheet .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.sheet .mats{display:flex;flex-wrap:wrap;gap:6px 18px;border:1.5px solid #94a3b8;border-radius:6px;padding:10px 12px;margin-bottom:6px;position:static}
-.sheet .mats span b{color:#1e3a8a}
-.sheet .grandbox{display:flex;justify-content:space-between;align-items:center;background:#1e3a8a;color:#fff;padding:14px 20px;border-radius:8px;margin:4px 0 14px}
+.sheet .mats{display:flex;flex-wrap:wrap;gap:6px 18px;border:1.5px solid #555;border-radius:6px;padding:10px 12px;margin-bottom:6px;position:static}
+.sheet .mats span b{color:#000}
+.sheet .grandbox{display:flex;justify-content:space-between;align-items:center;background:#fff;color:#000;border:3px solid #000;padding:12px 20px;border-radius:8px;margin:4px 0 14px}
 .sheet .grandbox .k{font-size:22px;font-weight:900}
 .sheet .grandbox .v{font-size:32px;font-weight:900}
-.sheet .memo{border:1.5px solid #94a3b8;border-radius:6px;padding:10px 12px;min-height:50px;white-space:pre-wrap;margin-bottom:14px}
-.sheet .opt-note{font-size:13px;line-height:1.5;color:#475569;margin:-6px 0 14px;word-break:keep-all}
-.sheet .foot{word-break:keep-all;font-size:14px;color:#475569;margin-top:10px;border-top:1.5px solid #cbd5e1;padding-top:10px}
-.sheet .muted{color:#94a3b8}
+.sheet .memo{border:1.5px solid #555;border-radius:6px;padding:10px 12px;min-height:50px;white-space:pre-wrap;margin-bottom:14px}
+.sheet .opt-note{font-size:13px;line-height:1.5;color:#222;margin:-6px 0 14px;word-break:keep-all}
+.sheet .foot{word-break:keep-all;font-size:14px;color:#222;margin-top:10px;border-top:1.5px solid #555;padding-top:10px}
+.sheet .muted{color:#666}
 </style>
 </head>
 <body>
@@ -681,7 +681,7 @@ function sheetHTML(e){
   const works=e.work.filter(w=>+w.amt>0);
   const opts=e.opts.filter(o=>o.on);
   const cars=carText(e)||'-';
-  const addr=(a)=>`${esc(a.addr)} ${esc(a.detail)}${a.floor||a.elev?`<br><span style="font-size:14px;color:#475569">${a.floor?esc(a.floor):''}${a.floor&&a.elev?', ':''}${a.elev?'엘리베이터 '+esc(a.elev):''}</span>`:''}`;
+  const addr=(a)=>`${esc(a.addr)} ${esc(a.detail)}${a.floor||a.elev?`<br><span style="font-size:14px;color:#222">${a.floor?esc(a.floor):''}${a.floor&&a.elev?', ':''}${a.elev?'엘리베이터 '+esc(a.elev):''}</span>`:''}`;
   const d=e.dist&&e.dist!=='loading'&&!e.dist.err?e.dist:null;
   const brand=[settings.brand,settings.team].filter(Boolean).join(' - ');
   return `<div class="sheet">
@@ -701,7 +701,7 @@ function sheetHTML(e){
         <table>${works.length?works.map(w=>`<tr><td>${esc(w.n)}${w.v?` (${esc(w.v)})`:''}</td><td class="r">${won(w.amt)}원</td></tr>`).join(''):'<tr><td class="muted" colspan="2">없음</td></tr>'}
         <tr><th>계</th><th class="r">${won(workTotal(e))}원</th></tr></table></div>
       <div><div class="sec">견적외 옵션</div>
-        <table>${opts.length?opts.map(o=>`<tr><td>${esc(o.n)}${o.co||o.tel?`<br><span style="font-size:13px;color:#475569">${esc(o.co)} ${esc(o.tel)}</span>`:''}</td><td class="r">${won(o.amt)}원</td></tr>`).join(''):'<tr><td class="muted" colspan="2">없음</td></tr>'}
+        <table>${opts.length?opts.map(o=>`<tr><td>${esc(o.n)}${o.co||o.tel?`<br><span style="font-size:13px;color:#222">${esc(o.co)} ${esc(o.tel)}</span>`:''}</td><td class="r">${won(o.amt)}원</td></tr>`).join(''):'<tr><td class="muted" colspan="2">없음</td></tr>'}
         <tr><th>견적외 합계</th><th class="r">${won(optTotal(e))}원</th></tr></table>
         <div class="opt-note">${NOTICES[0].split('\n').map(esc).join('<br>')}</div></div>
     </div>
