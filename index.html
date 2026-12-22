@@ -235,6 +235,8 @@ main{padding:1rem;padding-bottom:7rem;max-width:1400px;margin:0 auto}
 /* ===== image ===== */
 .preview{background:#fff;border-radius:var(--radius);padding:.6rem;box-shadow:0 1px 3px rgba(15,23,42,.08);text-align:center}
 .preview img{width:100%;max-width:1100px;height:auto;border:1px solid var(--line2)}
+.preview .copy-lbl{font-weight:900;text-align:left;margin:.6rem .2rem .4rem}
+.preview .copy-lbl:first-child{margin-top:.2rem}
 .spin{padding:4rem 1rem;color:var(--sub);font-weight:700}
 
 /* ===== modal / toast ===== */
@@ -257,7 +259,9 @@ body.modal-open{overflow:hidden}
 @media print{
   html,body{background:#fff!important}
   body > *{display:none!important}
-  body > #printArea{display:flex!important;justify-content:center;align-items:flex-start;width:100%;height:280mm}
+  body > #printArea{display:block!important;width:100%}
+  #printArea .pg{display:flex;justify-content:center;align-items:flex-start;height:280mm;break-after:page;page-break-after:always}
+  #printArea .pg:last-child{break-after:auto;page-break-after:auto}
   #printArea img{max-width:100%;max-height:280mm;width:auto;height:auto;object-fit:contain}
 }
 
@@ -270,6 +274,7 @@ body.modal-open{overflow:hidden}
 .sheet .sh-top .brand{font-size:18px;font-weight:700;color:#000;margin-bottom:4px;letter-spacing:0}
 .sheet .foot p{margin:0 0 4px}
 .sheet .sh-top h1{margin:0;font-size:40px;font-weight:900;letter-spacing:6px}
+.sheet .sh-top h1 .copy{font-size:18px;font-weight:700;letter-spacing:0;margin-left:4px}
 .sheet .sh-top .no{font-size:16px;text-align:right;min-width:240px}
 .sheet .sh-top .no b{font-size:22px;color:#000}
 .sheet table{width:100%;border-collapse:collapse;margin-bottom:14px}
@@ -668,7 +673,7 @@ const NOTICES = [
   '※ 이 견적품목 이외의 물품에 대하여는 포장, 운반 및 정리 하지 않으며, 견적당시보다 초과되는 물량에 대한 비용은 고객부담 입니다.',
   '※ 포장 후 포장재 위에 세부적으로 기록을 하여야 원래대로 정확한 정리가 가능합니다. (예: 안방-서랍장-1단)'
 ];
-function sheetHTML(e){
+function sheetHTML(e,copy){
   const b=settings.biz;
   const zoneBoxes=ZONES.map(z=>{
     const its=e.zones[z.key].filter(it=>it.q>0);
@@ -685,7 +690,7 @@ function sheetHTML(e){
   const d=e.dist&&e.dist!=='loading'&&!e.dist.err?e.dist:null;
   const brand=[settings.brand,settings.team].filter(Boolean).join(' - ');
   return `<div class="sheet">
-    <div class="sh-top"><div class="biz">${esc(b.name)}</div><div class="ttl">${brand?`<div class="brand">${esc(brand)}</div>`:''}<h1>포장이사 견적서</h1></div><div class="no">NO. <b>${esc(estNo(e))}</b></div></div>
+    <div class="sh-top"><div class="biz">${esc(b.name)}</div><div class="ttl">${brand?`<div class="brand">${esc(brand)}</div>`:''}<h1>포장이사 견적서${copy?`<span class="copy">(${esc(copy)})</span>`:''}</h1></div><div class="no">NO. <b>${esc(estNo(e))}</b></div></div>
     <table>
       <tr><th>고객명</th><td>${esc(e.name)}</td><th>전화번호</th><td>${esc(e.phone)}</td><th>견적일</th><td>${fmtDate(e.dates.est)}</td></tr>
       <tr><th>출발지</th><td colspan="3">${addr(e.from)}</td><th>포장일</th><td>${fmtDate(e.dates.pack)}</td></tr>
@@ -721,50 +726,63 @@ function sheetHTML(e){
   </div>`;
 }
 function s0(v){return v===''||v==null?'-':esc(v)}
+/* 견적서는 같은 내용으로 두 장(고객용, 업체용)을 만듦 */
+const COPIES=['고객용','업체용'];
+let lastImages=[], lastPngs=[];
 async function makeImage(){
-  const host=$('#sheetHost'); host.innerHTML=sheetHTML(cur);
-  const box=$('#preview'); lastImage=null; lastPdf=null;
+  const host=$('#sheetHost');
+  const box=$('#preview'); lastImage=null; lastPdf=null; lastImages=[]; lastPngs=[];
   if(typeof html2canvas==='undefined'){ box.innerHTML='<div class="spin">이미지 기능을 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.</div>'; return; }
+  const forEst=cur;
   try{
     if(document.fonts&&document.fonts.ready) await document.fonts.ready;
-    const el=host.firstElementChild;
-    const area=el.offsetWidth*el.offsetHeight;
-    const scale=Math.min(2, Math.sqrt(16e6/area));
-    const canvas=await html2canvas(el,{scale,backgroundColor:'#ffffff',useCORS:true,logging:false});
-    lastImage=canvas;
-    const url=canvas.toDataURL('image/png');
-    preparePrint(url);
-    try{ lastPdf=new File([imagePdf(canvas)],fileName().replace(/\.png$/,'.pdf'),{type:'application/pdf'}); }catch(e){ lastPdf=null; }
-    if($('#preview')) $('#preview').innerHTML=`<img src="${url}" alt="견적서 이미지">`;
+    const imgs=[];
+    for(const copy of COPIES){
+      host.innerHTML=sheetHTML(forEst,copy);
+      const el=host.firstElementChild;
+      const scale=Math.min(2, Math.sqrt(16e6/(el.offsetWidth*el.offsetHeight)));
+      const canvas=await html2canvas(el,{scale,backgroundColor:'#ffffff',useCORS:true,logging:false});
+      if(cur!==forEst) return;                      // 그 사이 다른 견적서로 이동함
+      imgs.push({copy,canvas,url:canvas.toDataURL('image/png')});
+    }
+    host.innerHTML='';
+    lastImages=imgs; lastImage=imgs[0].canvas;
+    preparePrint(imgs.map(i=>i.url));
+    try{ lastPdf=new File([imagePdf(imgs.map(i=>i.canvas))],fileName('').replace(/\.png$/,'.pdf'),{type:'application/pdf'}); }catch(e){ lastPdf=null; }
+    if($('#preview')) $('#preview').innerHTML=imgs.map(i=>`<div class="copy-lbl">${i.copy}</div><img src="${i.url}" alt="견적서 이미지 (${i.copy})">`).join('');
+    lastPngs=await Promise.all(imgs.map(i=>new Promise(res=>i.canvas.toBlob(b=>res(new File([b],fileName(i.copy),{type:'image/png'})),'image/png'))));
   }catch(err){ box.innerHTML='<div class="spin">이미지 생성 실패: '+esc(err.message)+'</div>'; }
 }
-function fileName(){return `견적서_${estNo(cur)}_${cur.name||'고객'}.png`.replace(/[\\/:*?"<>|\s]+/g,'_')}
+function fileName(copy){return `견적서_${estNo(cur)}_${cur.name||'고객'}${copy?'_'+copy:''}.png`.replace(/[\\/:*?"<>|\s]+/g,'_')}
 function downloadImage(){
-  if(!lastImage) return toast('이미지를 만드는 중입니다');
-  const a=document.createElement('a'); a.href=lastImage.toDataURL('image/png'); a.download=fileName(); document.body.appendChild(a); a.click(); a.remove();
-  toast('이미지를 저장했습니다');
+  if(!lastImages.length) return toast('이미지를 만드는 중입니다');
+  lastImages.forEach(i=>{ const a=document.createElement('a'); a.href=i.url; a.download=fileName(i.copy); document.body.appendChild(a); a.click(); a.remove(); });
+  toast('이미지 2장을 저장했습니다');
 }
 /* 이미지가 만들어질 때 인쇄용 영역도 미리 채워 둠 → 버튼을 누르는 즉시 인쇄 창을 열 수 있음 */
-function preparePrint(dataUrl){
+function preparePrint(urls){
   let pa=$('#printArea');
   if(!pa){pa=document.createElement('div');pa.id='printArea';document.body.appendChild(pa)}
-  pa.innerHTML=`<img src="${dataUrl}" alt="">`;
+  pa.innerHTML=urls.map(u=>`<div class="pg"><img src="${u}" alt=""></div>`).join('');
 }
-/* 견적서 이미지를 A4 한 장짜리 PDF로 만듦 (인터넷 없이, 추가 프로그램 없이) */
-function imagePdf(canvas){
-  const jpg=atob(canvas.toDataURL('image/jpeg',0.92).split(',')[1]);
+/* 견적서 이미지들을 A4 한 장씩 PDF로 만듦 (인터넷 없이, 추가 프로그램 없이) */
+function imagePdf(canvases){
   const W=595.28, H=841.89, M=22.68;               // A4(pt), 여백 8mm
-  const r=Math.min((W-2*M)/canvas.width,(H-2*M)/canvas.height);
-  const w=+(canvas.width*r).toFixed(2), h=+(canvas.height*r).toFixed(2);
-  const x=+((W-w)/2).toFixed(2), y=+(H-M-h).toFixed(2);   // 가운데, 위쪽 정렬
-  const draw=`q ${w} 0 0 ${h} ${x} ${y} cm /Im0 Do Q`;
-  const objs=[
-    '<< /Type /Catalog /Pages 2 0 R >>',
-    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
-    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`,
-    `<< /Type /XObject /Subtype /Image /Width ${canvas.width} /Height ${canvas.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n${jpg}\nendstream`,
-    `<< /Length ${draw.length} >>\nstream\n${draw}\nendstream`
-  ];
+  const n=canvases.length, objs=['<< /Type /Catalog /Pages 2 0 R >>', null];
+  const kids=[];
+  canvases.forEach((canvas,k)=>{
+    const jpg=atob(canvas.toDataURL('image/jpeg',0.92).split(',')[1]);
+    const r=Math.min((W-2*M)/canvas.width,(H-2*M)/canvas.height);
+    const w=+(canvas.width*r).toFixed(2), h=+(canvas.height*r).toFixed(2);
+    const x=+((W-w)/2).toFixed(2), y=+(H-M-h).toFixed(2);   // 가운데, 위쪽 정렬
+    const draw=`q ${w} 0 0 ${h} ${x} ${y} cm /Im0 Do Q`;
+    const p=objs.length+1;                          // 이 쪽의 객체 번호: p(쪽), p+1(그림), p+2(내용)
+    kids.push(`${p} 0 R`);
+    objs.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /Im0 ${p+1} 0 R >> >> /Contents ${p+2} 0 R >>`);
+    objs.push(`<< /Type /XObject /Subtype /Image /Width ${canvas.width} /Height ${canvas.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n${jpg}\nendstream`);
+    objs.push(`<< /Length ${draw.length} >>\nstream\n${draw}\nendstream`);
+  });
+  objs[1]=`<< /Type /Pages /Kids [${kids.join(' ')}] /Count ${n} >>`;
   let out='%PDF-1.4\n%\xE2\xE3\xCF\xD3\n'; const offs=[];
   objs.forEach((o,i)=>{ offs.push(out.length); out+=`${i+1} 0 obj\n${o}\nendobj\n`; });
   const xref=out.length;
@@ -774,25 +792,23 @@ function imagePdf(canvas){
   for(let i=0;i<out.length;i++) bytes[i]=out.charCodeAt(i)&255;
   return bytes;
 }
-/* 인쇄하기: 미리 만들어 둔 PDF를 아이패드 공유 창으로 바로 넘김 → '프린트'를 누르면 프린터 선택 화면
+/* 인쇄하기: 미리 만들어 둔 PDF(고객용·업체용 2쪽)를 아이패드 공유 창으로 바로 넘김 → '프린트'
    (공유를 못 하는 기기에서는 브라우저 인쇄 창) */
 async function printImage(){
-  const img=document.querySelector('#printArea img');
-  if(!lastImage||!img||!img.complete) return toast('견적서를 만드는 중입니다. 잠시 후 다시 눌러주세요');
+  const imgs=[...document.querySelectorAll('#printArea img')];
+  if(!lastImages.length||!imgs.length||!imgs.every(i=>i.complete)) return toast('견적서를 만드는 중입니다. 잠시 후 다시 눌러주세요');
   if(lastPdf&&navigator.canShare&&navigator.canShare({files:[lastPdf]})){
     try{ await navigator.share({files:[lastPdf]}); return; }
     catch(e){ if(e.name==='AbortError') return; }
   }
   window.print();
 }
-function shareImage(){
-  if(!lastImage) return toast('이미지를 만드는 중입니다');
-  lastImage.toBlob(async blob=>{
-    const file=new File([blob],fileName(),{type:'image/png'});
-    if(navigator.canShare&&navigator.canShare({files:[file]})){
-      try{ await navigator.share({files:[file],title:'포장이사 견적서'}); }catch(e){ if(e.name!=='AbortError') toast('공유 실패: '+e.message); }
-    }else{ toast('이 기기에서는 공유를 지원하지 않아 저장합니다'); downloadImage(); }
-  },'image/png');
+/* 이미지 저장: 고객용·업체용 두 장을 한 번에 공유 창으로 */
+async function shareImage(){
+  if(lastPngs.length!==COPIES.length) return toast('이미지를 만드는 중입니다. 잠시 후 다시 눌러주세요');
+  if(navigator.canShare&&navigator.canShare({files:lastPngs})){
+    try{ await navigator.share({files:lastPngs,title:'포장이사 견적서'}); }catch(e){ if(e.name!=='AbortError') toast('공유 실패: '+e.message); }
+  }else{ toast('이 기기에서는 공유를 지원하지 않아 저장합니다'); downloadImage(); }
 }
 
 /* ========================================================= 주소 검색 / 거리 */
