@@ -351,15 +351,15 @@ const SIZES = ['대','중','소'];
 const ITEM_SIZES = {'김치냉장고':['스탠드','일반'],'쇼파':['3인용 이상','2인용','1인용']};
 const sizesOf = n=>ITEM_SIZES[n]||SIZES;
 const WORKS = ['이송작업','계층작업','엘리베이터작업','워시타워','냉장고','에어컨 철거','돌(흙)침대','일반 피아노','대리석 상판','시스템 행거','금고(대.중.소)','TV','안마의자'];
-/* 사다리차(이사) 운임표, 2023년 5월 기준. [시작층, 끝층, 5톤, 6톤, 7.5톤] 단위 만원. 24층 이상은 협의 */
-const LADDER = [[2,5,15,18,21],[6,7,16,19,22],[8,9,17,20,23],[10,11,18,21,24],[12,13,19,22,25],
-  [14,14,20,23,26],[15,15,21,24,27],[16,16,22,25,28],[17,17,23,26,29],[18,18,25,28,31],
-  [19,19,26,29,32],[20,20,28,31,34],[21,21,31,34,37],[22,22,34,37,40],[23,23,37,40,43]];
-const LADDER_TONS = ['5톤','6톤','7.5톤'];
+/* 사다리차(이사) 운임표, 2023년 5월 기준. [시작층, 끝층, 5톤, 6톤, 7.5톤, 10톤] 단위 만원. 24층 이상은 협의 */
+const LADDER = [[2,5,15,18,21,24],[6,7,16,19,22,25],[8,9,17,20,23,26],[10,11,18,21,24,27],[12,13,19,22,25,28],
+  [14,14,20,23,26,29],[15,15,21,24,27,30],[16,16,22,25,28,31],[17,17,23,26,29,32],[18,18,25,28,31,34],
+  [19,19,26,29,32,35],[20,20,28,31,34,37],[21,21,31,34,37,40],[22,22,34,37,40,43],[23,23,37,40,43,46]];
+const LADDER_TONS = ['5톤','6톤','7.5톤','10톤'];
 const SIDES = [['from','출발지'],['to','도착지']];
 function carTons(e){return (+e.sum.cars['1톤']||0)*1+(+e.sum.cars['2.5톤']||0)*2.5+(+e.sum.cars['5톤']||0)*5}
-/* 차량 합계 톤수 → 요금표 칸: 5톤 이하 5톤, 6톤 이하 6톤, 그 이상은 7.5톤 요금까지만 */
-function ladderCol(e){const t=carTons(e); return t<=5?0:t<=6?1:2}
+/* 차량 합계 톤수 → 요금표 칸: 5 / 6 / 7.5 / 10톤 이하. 10톤을 넘으면 표에 없으므로 직접 입력 */
+function ladderCol(e){const t=carTons(e); return t<=5?0:t<=6?1:t<=7.5?2:3}
 function floorNum(v){v=String(v||''); if(/지하|B/i.test(v)) return null; const m=v.match(/\d+/); return m?+m[0]:null}
 /* 자동 계산 결과: {amt, note} 또는 계산할 수 없을 때 {amt:null, note:이유} */
 function ladderAuto(e,side){
@@ -369,11 +369,12 @@ function ladderAuto(e,side){
   if(f<2) return {amt:null,note:`${f}층 · 요금표에 없음 (직접 입력)`};
   if(f>=24) return {amt:null,note:`${f}층 · 협의 (직접 입력)`};
   if(!carTons(e)) return {amt:null,note:'4번 화면에 차량을 입력하세요'};
+  if(carTons(e)>10) return {amt:null,note:`${f}층 · 차량 ${carTons(e)}톤, 요금표에 없음 (직접 입력)`};
   const row=LADDER.find(r=>f>=r[0]&&f<=r[1]), c=ladderCol(e);
   return {amt:row[2+c]*10000,note:`${f}층 · ${LADDER_TONS[c]} 기준`};
 }
 function ladderAmt(e,side){const l=e.ladder[side]; if(!l.on) return 0; const a=ladderAuto(e,side); return a.amt!=null?a.amt:(+l.amt||0)}
-function ladderLines(e){return SIDES.filter(([k])=>e.ladder[k].on).map(([k,lb])=>({n:`사다리 (${lb})`,amt:ladderAmt(e,k),note:ladderAuto(e,k).note.replace(/ \(직접 입력\)$/,'').replace(/^1번 화면에.*|^4번 화면에.*/,'')}))}
+function ladderLines(e){return SIDES.filter(([k])=>e.ladder[k].on).map(([k,lb])=>({n:`사다리 (${lb})`,amt:ladderAmt(e,k),note:ladderAuto(e,k).note.replace(/ \(직접 입력\)$/,'').replace(/(,| ·) 요금표에 없음$/,'').replace(/^1번 화면에.*|^4번 화면에.*/,'')}))}
 /* 종류를 골라야 하는 작업비 항목 */
 const WORK_VARIANTS = {'냉장고':['문2개','문4개'],'에어컨 철거':['스탠드','벽걸이'],'TV':['65인치 이하','65인치 이상']};
 const STEPS = ['기본 정보','품목 체크','작업비·옵션','물량·요금','이미지 저장'];
