@@ -194,6 +194,16 @@ main{padding:1rem;padding-bottom:7rem;max-width:1400px;margin:0 auto}
 .total-line{display:flex;justify-content:space-between;align-items:baseline;border-top:2px dashed var(--line);margin-top:.6rem;padding-top:.7rem;font-weight:900}
 .total-line b{font-size:1.4rem;color:var(--pri)}
 .opt{border:2px solid var(--line2);border-radius:12px;padding:.6rem;margin-bottom:.6rem}
+.lad{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.7rem;align-items:center;border:2px solid var(--line2);border-radius:12px;padding:.6rem .7rem;margin-bottom:.6rem}
+.lad.on{border-color:var(--pri);background:#f5f8ff}
+.lad.on .box{background:var(--pri);border-color:var(--pri)}
+.lad.on .box svg{opacity:1}
+.lad-t{display:flex;flex-direction:column;min-width:0}
+.lad-t span{font-size:.85em;color:var(--sub);word-break:keep-all}
+.lad-v{text-align:right;white-space:nowrap}
+.lad-v b{font-size:1.2rem}
+.lad-v .money-wrap{width:9rem}
+.lad-off{color:var(--sub)}
 .opt.on{border-color:var(--pri);background:#f5f8ff}
 .opt .head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.5rem;align-items:center}
 .opt .det{display:grid;grid-template-columns:8rem minmax(0,1fr) minmax(0,1fr);gap:.5rem;margin-top:.5rem;padding-left:2.6rem}
@@ -334,14 +344,36 @@ const ZONES = [
   {key:'z6', name:'6. 주방', items:['식탁','의자','냉장고','김치냉장고','전자레인지','가스렌지(일반/오븐)','식기세척기','정수기','쌀통','밥솥','밥상','진열장','인덕션']},
   {key:'z7', name:'7. 베란다·욕실·창고', items:['세탁기','건조기','화분','앵글','건조대','운동기구','비데','자전거']},
 ];
-const MATS = [['소박스','장'],['중박스','장'],['의류박스','장'],['이불(대)박스','장'],['행거(옷걸이)박스','장'],['바구니','개'],['아이스박스','개']];
+const MATS = [['소박스','장'],['중박스','장'],['의류박스','장'],['이불(대)박스','장'],['바구니','개'],['아이스박스','개']];
 const CARS = ['1톤','2.5톤','5톤'];
 const SIZES = ['대','중','소'];
 /* 대/중/소 대신 다른 구분을 쓰는 품목 */
 const ITEM_SIZES = {'김치냉장고':['스탠드','일반'],'쇼파':['3인용 이상','2인용','1인용']};
 const sizesOf = n=>ITEM_SIZES[n]||SIZES;
 const WORKS = ['이송작업','계층작업','엘리베이터작업','워시타워','냉장고','에어컨 철거','돌(흙)침대','일반 피아노','대리석 상판','시스템 행거','금고(대.중.소)','TV','안마의자'];
-const OPTIONS = ['사다리 (출발지)','사다리 (도착지)','에어컨 철거 및 설치','그랜드 피아노','기타'];
+/* 사다리차(이사) 운임표, 2023년 5월 기준. [시작층, 끝층, 5톤, 6톤, 7.5톤] 단위 만원. 24층 이상은 협의 */
+const LADDER = [[2,5,15,18,21],[6,7,16,19,22],[8,9,17,20,23],[10,11,18,21,24],[12,13,19,22,25],
+  [14,14,20,23,26],[15,15,21,24,27],[16,16,22,25,28],[17,17,23,26,29],[18,18,25,28,31],
+  [19,19,26,29,32],[20,20,28,31,34],[21,21,31,34,37],[22,22,34,37,40],[23,23,37,40,43]];
+const LADDER_TONS = ['5톤','6톤','7.5톤'];
+const SIDES = [['from','출발지'],['to','도착지']];
+function carTons(e){return (+e.sum.cars['1톤']||0)*1+(+e.sum.cars['2.5톤']||0)*2.5+(+e.sum.cars['5톤']||0)*5}
+/* 차량 합계 톤수 → 요금표 칸: 5톤 이하 5톤, 6톤 이하 6톤, 그 이상은 7.5톤 요금까지만 */
+function ladderCol(e){const t=carTons(e); return t<=5?0:t<=6?1:2}
+function floorNum(v){v=String(v||''); if(/지하|B/i.test(v)) return null; const m=v.match(/\d+/); return m?+m[0]:null}
+/* 자동 계산 결과: {amt, note} 또는 계산할 수 없을 때 {amt:null, note:이유} */
+function ladderAuto(e,side){
+  const f=floorNum(e[side].floor);
+  if(/지하|B/i.test(e[side].floor)) return {amt:null,note:'지하층 · 요금표에 없음 (직접 입력)'};
+  if(!f) return {amt:null,note:'1번 화면에 층수를 입력하세요'};
+  if(f<2) return {amt:null,note:`${f}층 · 요금표에 없음 (직접 입력)`};
+  if(f>=24) return {amt:null,note:`${f}층 · 협의 (직접 입력)`};
+  if(!carTons(e)) return {amt:null,note:'4번 화면에 차량을 입력하세요'};
+  const row=LADDER.find(r=>f>=r[0]&&f<=r[1]), c=ladderCol(e);
+  return {amt:row[2+c]*10000,note:`${f}층 · ${LADDER_TONS[c]} 기준`};
+}
+function ladderAmt(e,side){const l=e.ladder[side]; if(!l.on) return 0; const a=ladderAuto(e,side); return a.amt!=null?a.amt:(+l.amt||0)}
+function ladderLines(e){return SIDES.filter(([k])=>e.ladder[k].on).map(([k,lb])=>({n:`사다리 (${lb})`,amt:ladderAmt(e,k),note:ladderAuto(e,k).note.replace(/ \(직접 입력\)$/,'').replace(/^1번 화면에.*|^4번 화면에.*/,'')}))}
 /* 종류를 골라야 하는 작업비 항목 */
 const WORK_VARIANTS = {'냉장고':['문2개','문4개'],'에어컨 철거':['스탠드','벽걸이'],'TV':['65인치 이하','65인치 이상']};
 const STEPS = ['기본 정보','품목 체크','작업비·옵션','물량·요금','이미지 저장'];
@@ -411,6 +443,9 @@ function migrate(e){
   });
   e.work=(Array.isArray(e.work)?e.work:[]).map(w=>{const n=S(w&&w.n); const vs=Array.isArray(w&&w.vs)?w.vs.map(S).slice(0,6):(WORK_VARIANTS[n]||[]); return {n,amt:N(w&&w.amt),vs,v:vs.includes(w&&w.v)?w.v:''}});
   e.opts=(Array.isArray(e.opts)?e.opts:[]).map(o=>({n:S(o&&o.n),on:!!(o&&o.on),amt:N(o&&o.amt),co:S(o&&o.co),tel:S(o&&o.tel)}));
+  { const L=e.ladder&&typeof e.ladder==='object'?e.ladder:null; e.ladder={};
+    SIDES.forEach(([k,lb])=>{ const o=L&&L[k]; const old=!L&&e.opts.find(x=>x.n===`사다리 (${lb})`&&x.on);
+      e.ladder[k]=o?{on:!!o.on,amt:N(o.amt)}:{on:!!old,amt:old?old.amt:0}; }); }
   e.sum=e.sum||{}; e.sum.m=N(e.sum.m); e.sum.f=N(e.sum.f); e.sum.fee=N(e.sum.fee); e.sum.cbm=S(e.sum.cbm);
   if(e.sum.cars&&!Array.isArray(e.sum.cars)&&typeof e.sum.cars==='object'){const c={}; CARS.forEach(k=>c[k]=N(e.sum.cars[k])); e.sum.cars=c;} else if(!Array.isArray(e.sum.cars)) e.sum.cars={};
   if(e.zmats&&typeof e.zmats==='object'){ZONES.forEach(z=>{const src=e.zmats[z.key]||{}; const m=emptyMats(); MATS.forEach(([n])=>m[n]=N(src[n])); e.zmats[z.key]=m;})}
@@ -421,7 +456,7 @@ function migrate(e){
   return e;
 }
 function workTotal(e){return e.work.reduce((s,w)=>s+(+w.amt||0),0)}
-function optTotal(e){return e.opts.reduce((s,o)=>s+(o.on?(+o.amt||0):0),0)}
+function optTotal(e){return ladderAmt(e,'from')+ladderAmt(e,'to')}
 function grandTotal(e){return (+e.sum.fee||0)+workTotal(e)+optTotal(e)}
 
 /* ========================================================= 새 견적 */
@@ -438,7 +473,8 @@ function newEstimate(){
     dist:null,
     zones, zmats,
     work:WORKS.map(n=>({n,amt:0,vs:WORK_VARIANTS[n]||[],v:''})),
-    opts:OPTIONS.map(n=>({n,on:false,amt:0,co:'',tel:''})),
+    opts:[],
+    ladder:{from:{on:false,amt:0},to:{on:false,amt:0}},
     sum:{cbm:'',cars,m:0,f:0,fee:0},
     memo:''
   };
@@ -595,10 +631,6 @@ function moneyInput(path,val,ph='0'){return `<div class="money-wrap"><input clas
 function extraHTML(){
   const e=cur;
   const works=e.work.map((w,i)=>`<div class="wrow"><div class="wname"><input data-f="work.${i}.n" value="${esc(w.n)}" placeholder="작업 이름"${w.vs&&w.vs.length?` style="flex:1 0 auto;width:${(w.n.length*1.05+1.6).toFixed(1)}em"`:''}>${w.vs&&w.vs.length?`<div class="wvar" role="group" aria-label="${esc(w.n)} 종류">${w.vs.map(v=>`<button data-act="wvar" data-i="${i}" data-v="${esc(v)}" class="${w.v===v?'on':''}" aria-pressed="${w.v===v}">${esc(v)}</button>`).join('')}</div>`:''}</div>${moneyInput(`work.${i}.amt`,w.amt)}<button class="x" data-act="del-work" data-i="${i}" aria-label="삭제">✕</button></div>`).join('');
-  const opts=e.opts.map((o,i)=>`<div class="opt ${o.on?'on':''}">
-    <div class="head"><button class="box" data-act="tog-opt" data-i="${i}">${CHECK_SVG}</button><input data-f="opts.${i}.n" value="${esc(o.n)}" placeholder="옵션 이름"><button class="x" data-act="del-opt" data-i="${i}" aria-label="삭제">✕</button></div>
-    <div class="det">${moneyInput(`opts.${i}.amt`,o.amt)}<input data-f="opts.${i}.co" value="${esc(o.co)}" placeholder="상호 (업체명)"><input data-f="opts.${i}.tel" data-phone="1" value="${esc(o.tel)}" placeholder="연락처" inputmode="tel"></div>
-  </div>`).join('');
   return `
   <div class="grid g2 extra-grid" style="align-items:start">
     <div class="card">
@@ -608,12 +640,6 @@ function extraHTML(){
       <div class="total-line"><span>계 (부대 작업비)</span><span><b data-calc="work">${won(workTotal(e))}</b> 원</span></div>
     </div>
     <div>
-      <div class="card">
-        <h2>➕ 견적외 옵션 <small>체크한 항목만 합산</small></h2>
-        ${opts}
-        <button class="btn block" data-act="add-opt">＋ 옵션 추가</button>
-        <div class="total-line"><span>견적외 합계</span><span><b data-calc="opt">${won(optTotal(e))}</b> 원</span></div>
-      </div>
       <div class="card">
         <h2>📝 특이사항</h2>
         <textarea data-f="memo" rows="4" placeholder="층수, 층고 확인 필수 / 주차, 사다리차 진입 여부 등">${esc(e.memo)}</textarea>
@@ -645,12 +671,21 @@ function totalHTML(){
       <h2>📦 포장 재료 합계 <small>모든 구역 합산</small></h2>
       <div style="display:flex;flex-wrap:wrap;gap:.4rem">${mats||'<span style="color:var(--sub)">입력된 자재가 없습니다</span>'}</div>
     </div>
+    <div class="card">
+      <h2>🪜 사다리차 <small>층수·차량으로 자동 계산 · 견적외 옵션</small></h2>
+      ${SIDES.map(([k,lb])=>{const l=e.ladder[k], a=ladderAuto(e,k); return `<div class="lad ${l.on?'on':''}">
+        <button class="box" data-act="ladder" data-side="${k}" aria-pressed="${l.on}" aria-label="${lb} 사다리">${CHECK_SVG}</button>
+        <div class="lad-t"><b>${lb} 사다리</b><span>${esc(a.note)}</span></div>
+        <div class="lad-v">${!l.on?'<span class="lad-off">사용 안 함</span>':a.amt!=null?`<b>${won(a.amt)}</b> 원`:moneyInput(`ladder.${k}.amt`,l.amt)}</div>
+      </div>`}).join('')}
+      <div class="total-line"><span>견적외 옵션 합계</span><span><b data-calc="opt">${won(optTotal(e))}</b> 원</span></div>
+    </div>
     </div>
     <div class="card">
       <h2>💰 요금</h2><div class="fee">
       <div class="sum-row"><span class="k">이사 요금</span><div class="v">${moneyInput('sum.fee',s.fee)}</div></div>
       <div class="sum-row"><span class="k">부대 작업비</span><div class="v"><b style="font-size:1.2rem">${won(workTotal(e))}</b> 원 <button class="chip" data-act="step" data-s="3">수정</button></div></div>
-      <div class="sum-row"><span class="k">견적외 옵션</span><div class="v"><b style="font-size:1.2rem">${won(optTotal(e))}</b> 원 <button class="chip" data-act="step" data-s="3">수정</button></div></div>
+      <div class="sum-row"><span class="k">견적외 옵션</span><div class="v"><b style="font-size:1.2rem" data-calc="opt">${won(optTotal(e))}</b> 원 <span class="chip">사다리차</span></div></div>
       <div class="grand" style="margin-top:.8rem"><span class="k">견적금액 합계</span><div class="v"><b data-calc="grand">${won(grandTotal(e))}원</b></div></div></div>
     </div>
   </div>`;
@@ -684,7 +719,7 @@ function sheetHTML(e,copy){
   }).join('');
   const mats=MATS.filter(([n])=>matTotal(e,n)>0).map(([n])=>`${esc(n)} ${matTotal(e,n)}`).join(' / ');
   const works=e.work.filter(w=>+w.amt>0);
-  const opts=e.opts.filter(o=>o.on);
+  const opts=ladderLines(e);
   const cars=carText(e)||'-';
   const addr=(a)=>`${esc(a.addr)} ${esc(a.detail)}${a.floor||a.elev?`<br><span style="font-size:14px;color:#222">${a.floor?esc(a.floor):''}${a.floor&&a.elev?', ':''}${a.elev?'엘리베이터 '+esc(a.elev):''}</span>`:''}`;
   const d=e.dist&&e.dist!=='loading'&&!e.dist.err?e.dist:null;
@@ -706,7 +741,7 @@ function sheetHTML(e,copy){
         <table>${works.length?works.map(w=>`<tr><td>${esc(w.n)}${w.v?` (${esc(w.v)})`:''}</td><td class="r">${won(w.amt)}원</td></tr>`).join(''):'<tr><td class="muted" colspan="2">없음</td></tr>'}
         <tr><th>계</th><th class="r">${won(workTotal(e))}원</th></tr></table></div>
       <div><div class="sec">견적외 옵션</div>
-        <table>${opts.length?opts.map(o=>`<tr><td>${esc(o.n)}${o.co||o.tel?`<br><span style="font-size:13px;color:#222">${esc(o.co)} ${esc(o.tel)}</span>`:''}</td><td class="r">${won(o.amt)}원</td></tr>`).join(''):'<tr><td class="muted" colspan="2">없음</td></tr>'}
+        <table>${opts.length?opts.map(o=>`<tr><td>${esc(o.n)}${o.note?` <span style="font-size:13px;color:#222">(${esc(o.note)})</span>`:''}</td><td class="r">${won(o.amt)}원</td></tr>`).join(''):'<tr><td class="muted" colspan="2">없음</td></tr>'}
         <tr><th>견적외 합계</th><th class="r">${won(optTotal(e))}원</th></tr></table>
         <div class="opt-note">${NOTICES[0].split('\n').map(esc).join('<br>')}</div></div>
     </div>
@@ -992,6 +1027,7 @@ document.addEventListener('click',async ev=>{
     case 'add-opt': cur.opts.push({n:'',on:true,amt:0,co:'',tel:''}); saveCur(); rerender(); const oi=document.querySelectorAll('.opt .head input:not(.money)'); oi[oi.length-1]?.focus(); return;
     case 'del-opt': cur.opts.splice(i,1); break;
     case 'tog-opt': cur.opts[i].on=!cur.opts[i].on; break;
+    case 'ladder': {const l=cur.ladder[t.dataset.side]; l.on=!l.on; break;}
     case 'car': {const c=t.dataset.v; cur.sum.cars[c]=Math.max(0,(+cur.sum.cars[c]||0)+d); break;}
     case 'wk': cur.sum[t.dataset.k]=Math.max(0,cur.sum[t.dataset.k]+d); t.parentElement.querySelector('span').textContent=cur.sum[t.dataset.k]; saveCur(); updateCalc(); return;
     case 'share': shareImage(); return;
